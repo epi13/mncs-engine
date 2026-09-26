@@ -1,0 +1,20 @@
+mncs 0.10;
+
+// Promoted regression pin for ENG-PRESSURE-0007 (bare-sequence payload).
+//
+// The historical rejection (`MNE171` with `MNE172`/`MNE177` cascades for a
+// bare-sequence enum payload) no longer reproduces on the current
+// toolchain: this module elaborates with zero unresolved obligations and
+// returns the first lane on the reference backend. Formerly
+// `language/mncs/pressure/rejected/n0007b.mncs`.
+module pressure.enum_seq;
+
+enum E { Ok { m: [i64; 4] }, Bad }
+
+fn probe_seq_payload() -> (result: i64) {
+    let e: E = E.Ok { m: [1, 2, 3, 4] };
+    return match e {
+        E.Ok { m } => m[0],
+        Bad => 0,
+    };
+}

@@ -14,9 +14,16 @@ use pressure.enum_payload as p0007;
 use pressure.div_oblig as p0008;
 use pressure.bitops as p0009;
 use pressure.seq_domain as p0010;
-// pressure.nested_seq is deliberately NOT imported here: merely importing a
-// module whose signatures carry bare nested sequences poisons elaboration
-// (see ENG-PRESSURE-0011). It is pinned by its own corpus instead.
+use pressure.nested_seq as p0011;
+// ENG-PRESSURE-0011 import poisoning is repaired on the current toolchain:
+// modules whose signatures carry bare nested sequences import cleanly, so
+// the same-module baseline and both cross-module directions are pinned
+// here (see pressure.nest_arg / pressure.nest_result).
+use pressure.nest_arg as p0011a;
+use pressure.nest_result as p0011b;
+use pressure.shift_op as p0005b;
+use pressure.enum_seq as p0007b;
+use pressure.enum_record as p0007c;
 use pressure.clip_guard as p0012;
 use pressure.fixed_pool as p0013;
 use pressure.hash_stream as p0014;
@@ -61,6 +68,42 @@ fn pp_chlerp() -> (result: i64) {
 
 fn pp_unpackb() -> (result: i64) {
     return p0009.probe_unpack_b_val();
+}
+
+fn pp_orval() -> (result: i64) {
+    return p0009.probe_or_val();
+}
+
+fn pp_andval() -> (result: i64) {
+    return p0009.probe_and_val();
+}
+
+fn pp_shrop() -> (result: i64) {
+    return p0005b.probe_shr_op();
+}
+
+fn pp_shrneg() -> (result: i64) {
+    return p0005b.probe_shr_neg();
+}
+
+fn pp_seqpay() -> (result: i64) {
+    return p0007b.probe_seq_payload();
+}
+
+fn pp_recpay() -> (result: i64) {
+    return p0007c.probe_record_payload();
+}
+
+fn pp_nested() -> (result: i64) {
+    return p0011.probe_nested_seq();
+}
+
+fn pp_crossarg() -> (result: i64) {
+    return p0011a.probe_cross_arg();
+}
+
+fn pp_crossres() -> (result: i64) {
+    return p0011b.probe_cross_result();
 }
 
 fn pp_seqsum() -> (result: i64) {

@@ -118,3 +118,20 @@ pinned ENG-PRESSURE-0023 (`fx_narrow_trunc` negative rounding).
 ## Long-term direction
 
 The engine may become generally useful, but usefulness is downstream of its primary architectural role: forcing MNCS to express high-performance visual and simulation workloads cleanly across heterogeneous machines.
+
+## 2026-09-26 modernization note
+
+The full-ledger re-verification (see `docs/PRESSURE.md`) changed what the
+stages above are waiting on: Stages 1/2/4/5 pressure entries 0001, 0005,
+0006, 0007, 0008, 0009, 0011, and 0017 are fixed upstream and pinned as
+regression coverage (27-case `pressure-pins`, zero classified
+divergences); the remaining Stage 3/5 structural walls (iteration and
+sequence ceilings, u64 domains, generic inference, repeat literals,
+shadowing, lazy conditionals, stdlib RNG, float tier) are already
+admitted upstream at Source Profile 0.12/0.13 and are now purely a
+profile-migration debt, not language-design debt. The Stage 5 scaling
+wall that no profile fixes is O(n²) neighborhoods (no maps/spatial
+index — canonical `MNCS-LANG-3B4301B2EFAF`) with unbounded sequences,
+cost-unit, and generic records behind it. Next pressure work should
+start with the Doctor-planned profile migration, not with new
+workarounds at 0.10.

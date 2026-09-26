@@ -44,14 +44,42 @@ A pressure item is not solved by adding host-language glue to this repository. I
 ## Verification baseline
 
 Unless an entry says otherwise, diagnostics below were verified with
-`mncs 0.1.0`, MNCS `0.10`, Source Profile 0.4, via
+`mncs 0.1.0` (toolchain binary built 2026-09-24), engine sources at the
+pinned `mncs 0.10` profile (foundation probe at `0.8`), via
 `mncs source-study` (frontend) and `mncs experiment run` (backends) with
 `MNCS_LIBRARY_PATH=<mncs-language>/library:<mncs-engine>/language/mncs`.
+The "Source Profile 0.4" stamp from earlier campaigns is superseded:
+engine modules declare `mncs 0.10` and Doctor reports the current
+toolchain profile as 0.18 (see `docs/ARCHITECTURE.md` for the
+profile-drift position).
 Passing reproducers in `language/mncs/pressure/*.mncs` are pinned by
-`tests/corpora/pressure-pins.json`, `pressure-shr-u64.json`,
-`pressure-isqrt-max.json`, and `pressure-nested-seq.json`.
+`tests/corpora/pressure-pins.json` (27 cases since the 2026-09-26
+promotion of the repaired 0005/0007/0009/0011 probes),
+`pressure-shr-u64.json`, `pressure-isqrt-max.json`, and
+`pressure-nested-seq.json`.
 Known-failing reproducers live in `language/mncs/pressure/rejected/`
 with per-file expected diagnostics in that directory's `README.md`.
+
+### 2026-09-26 re-verification (engine rev `67c65ba`)
+
+Every ledger entry was re-checked against the current toolchain. Result:
+eight entries no longer reproduce at engine's own pinned profile
+(0001, 0005, 0006, 0007, 0008, 0009, 0011, 0017 — evidence below, fixed
+reproducers promoted to passing pins where the ledger invited it);
+nine entries are repaired upstream at Source Profile 0.12/0.13 but still
+reproduce at engine's pinned 0.10 (0002 float tier, 0004 iteration
+ceiling, 0010 u64 domains, 0014 stdlib RNG, 0018 sequence ceiling, 0019
+generic-argument inference, 0020 repeat literals, 0021 shadowing, 0022
+lazy-`match` expression — they dissolve under a profile migration,
+recorded as the leading modernization debt in `docs/ARCHITECTURE.md`);
+three entries are answered without code changes (0003 never reproduced,
+0012 closed engine-side, 0022 `select` strictness pinned as intended
+semantics); four entries remain genuinely open at every profile (0013
+unbounded sequences, 0015 maps/spatial index, 0016 cost-unit/scale,
+0019 generic record declarations) plus engine-internal 0023. Canonical
+Commons pressure records for the genuinely open gaps are published
+through the family exchange (see each entry); the ledger below stays the
+engine-local historical source with per-entry status.
 
 ## Open pressure
 
@@ -73,7 +101,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (WASM lowering).
 - **Evidence**: `experiment run` over `pressure-shr-u64.json` on four
   backends; WASM `expectation_met=false` with the values above.
-- **Status**: open.
+- **Status**: fixed upstream (re-verified 2026-09-26). `pressure-shr-u64.json` passes on `mncs-portable-wasm-mvp` (both cases `expectation_met=true`, result `PASS`). Engine keeps the div/mod spellings (exact, pinned) until a profile migration re-verifies step counts. Corroborates resolved canonical `MNCS-LANG-DAC63B24F7DF`; an `mncs-engine` consumer observation is attached there.
 
 ### ENG-PRESSURE-0002 — no floating-point type
 
@@ -96,7 +124,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (numeric tower decision).
 - **Evidence**: `engine.math.scalar` header design notes; pins
   `pressure-pins#fmul`.
-- **Status**: open.
+- **Status**: available upstream, awaiting engine consumption (re-verified 2026-09-26). Binary64 `f64` exists at Source Profile 0.12 (`mncs.math.float.v1`, Stage C1 arithmetic + C2 sin/cos). Engine stays Q16.16 at pinned 0.10; float migration would requantize every golden and is an architectural decision recorded in `docs/ARCHITECTURE.md`.
 
 ### ENG-PRESSURE-0003 — leading-literal intent-operator typing (NOT REPRODUCED)
 
@@ -116,7 +144,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   entry closes and the defensive binding can go).
 - **Evidence**: `source-study` over three scratch variants (return, let,
   select/call-arg positions), zero errors on each.
-- **Status**: open (as a confirmation request, not a defect).
+- **Status**: open (as a confirmation request, not a defect; re-verified 2026-09-26 — still no reproduction, `lit_suffix` pins pass).
 
 ### ENG-PRESSURE-0004 — counted iteration capped at `up_to 32`
 
@@ -138,7 +166,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (profile bound / counted-loop rule).
 - **Evidence**: `source-study` diagnostic `MNE142` quoted in
   `pressure/rejected/README.md`.
-- **Status**: open.
+- **Status**: open at pinned profile; admitted upstream (re-verified 2026-09-26). Still reproduces at `mncs 0.10` (`MNE142` + `MNE102`). Source Profile 0.13 admits counted iteration to 1024 per level — dissolves under a profile migration.
 
 ### ENG-PRESSURE-0005 — i64 `>>` fails body validation
 
@@ -159,7 +187,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (shift-count literal typing).
 - **Evidence**: `source-study` diagnostic `MNB017` quoted in
   `pressure/rejected/README.md`.
-- **Status**: open.
+- **Status**: fixed upstream (re-verified 2026-09-26). `x >> 1` for `x: i64` elaborates with zero unresolved obligations and executes arithmetically (`100 >> 1 == 50`, `-7 >> 1 == -4`, reference backend). Promoted to passing pins: `pressure.shift_op` (`shrop`, `shrneg` in `pressure-pins.json`).
 
 ### ENG-PRESSURE-0006 — u64 arguments with the high bit set lose it on LLVM-IR/C11 (REFINED)
 
@@ -190,8 +218,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   `3037000499` for `math-scalar#isqrt-max` while the in-body probe returns
   `4294967295` on the same backends. Classified in
   `tests/known-divergences.json`.
-- **Status**: open (refined this run from "isqrt diverges" to "u64 argument
-  high-bit loss"; the isqrt implementation is not at fault).
+- **Status**: fixed upstream (re-verified 2026-09-26). `math-scalar#isqrt-max` returns the correct `4294967295` on both `mncs-llvm-ir` and `mncs-c11` (`expectation_met=true`); the isqrt implementation was never at fault. The two `known-divergences.json` entries for this case are removed this run.
 
 ### ENG-PRESSURE-0007 — enum payload type restrictions
 
@@ -217,7 +244,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (payload type universe).
 - **Evidence**: `source-study` diagnostics quoted in
   `pressure/rejected/README.md`.
-- **Status**: open.
+- **Status**: fixed upstream (re-verified 2026-09-26). Both shapes elaborate with zero unresolved obligations and execute on reference (bare-sequence payload returns 1, cross-module record payload returns 3). Promoted to passing pins: `pressure.enum_seq`, `pressure.enum_record` + `pressure.enum_record_lib` (`seqpay`, `recpay`).
 
 ### ENG-PRESSURE-0008 — checked-division obligations never discharge statically
 
@@ -241,7 +268,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (obligation kinds + literal-divisor
   facts).
 - **Evidence**: `source-study` `unresolved_obligations` for `div_oblig.mncs`.
-- **Status**: open.
+- **Status**: fixed upstream at the frontend (re-verified 2026-09-26). `div_oblig` (`255 / 255`) now reports zero unresolved obligations (was two opaque `integer-overflow` hashes): literal-divisor facts discharge statically. Engine keeps its runtime-checked divisions (values pinned); simplifying call sites awaits a profile migration.
 
 ### ENG-PRESSURE-0009 — no integer `|`/`&`
 
@@ -261,7 +288,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   do; inherits the 0008 proof gap per site.
 - **Owner repository**: `mncs-language` (integer operator surface).
 - **Evidence**: `color.mncs` pack/unpack bodies; pin `pressure-pins#unpackb`.
-- **Status**: open.
+- **Status**: fixed upstream (re-verified 2026-09-26). Integer `|`/`&` elaborate and execute at pinned `mncs 0.10` (`256 | 255 == 511`, `256 & 255 == 0`, reference backend, result `PASS`). Pinned next to the arithmetic equivalent: `bitops` `orval`/`andval`. Corroborates resolved canonical `MNCS-LANG-337C9F6113E9`; an `mncs-engine` consumer observation is attached there. Engine pack/unpack bodies keep the arithmetic spelling until a migration re-verifies step counts.
 
 ### ENG-PRESSURE-0010 — `[u64; N]` cannot be an iteration domain (MNB101)
 
@@ -282,7 +309,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (domain element-type resolution).
 - **Evidence**: `source-study` diagnostic `MNB101` quoted in
   `pressure/rejected/README.md`.
-- **Status**: open.
+- **Status**: open at pinned profile; admitted upstream (re-verified 2026-09-26). Still rejects at `mncs 0.10`, but the codes changed: `MNE102` + `MNE194` (the historical `MNB101` is gone — `MNE194` is the below-0.13 refusal). Source Profile 0.13 admits u64 traversal domains — dissolves under a profile migration.
 
 ### ENG-PRESSURE-0011 — bare nested sequences rejected across module boundaries (REFINED)
 
@@ -312,8 +339,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Evidence**: `source-study` diagnostics quoted in
   `pressure/rejected/README.md`; import-poisoning shown by the
   `pressure.pins` exclusion comment.
-- **Status**: open (refined this run from "corrupt" to "rejected + import
-  poisoning").
+- **Status**: fixed upstream (re-verified 2026-09-26). Cross-module nested sequences elaborate (two `integer-overflow` obligations, no elaboration errors), execute (`read_cell` returns 4), and import without poisoning. Promoted to passing pins: `pressure.nest_arg`, `pressure.nest_result` + `pressure.nest_lib`, and the `pressure.nested_seq` import in `pressure.pins` (`nested`, `crossarg`, `crossres`). Record-wrapper carriers stay (exact, pinned) until a migration.
 - **Re-confirmed (campaign-02)**: `pressure.shapes_fill` with bare nested
   sequences in helper signatures poisoned the `pressure.pins` importer
   (`MNB036`/`MNB005`/`MNB052`/`MNB051` body mismatches on the importer's
@@ -344,7 +370,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   express the bounded clip loop cleanly).
 - **Evidence**: `raster-rasterizer` cull/wzero goldens; pin
   `pressure-pins#wzero`.
-- **Status**: closed this run (engine-side): `engine.raster.rasterizer`
+- **Status**: closed engine-side (clip built and pinned); re-verified 2026-09-26 — still closed, clip goldens untouched this run.
   now clips in NDC with a fixed-topology Sutherland–Hodgman stage (three
   half-plane passes over a 9-slot lane array, all six attributes plus
   `w` interpolated) behind a `w`-floor guard band (verts at `w <= 0`
@@ -375,7 +401,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   (see 0015).
 - **Owner repository**: `mncs-language` (sequence/table type design).
 - **Evidence**: `Pool`/`tri_keys` static shapes across engine modules.
-- **Status**: open.
+- **Status**: open at every profile (re-verified 2026-09-26 — no unbounded sequence type through Source Profile 0.18). Canonical record: `MNCS-LANG-51DC701BCE74` ("No growable buffers") with an `mncs-engine` STILL_REPRODUCES observation attached this run.
 
 ### ENG-PRESSURE-0014 — no RNG facility (stdlib gap)
 
@@ -400,7 +426,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   machine-native contract).
 - **Evidence**: `spawn_*`/`scatter_*` pure-index initializers across
   simulation modules.
-- **Status**: open.
+- **Status**: available upstream, awaiting engine consumption (re-verified 2026-09-26). `mncs.core.random.v1` (profile 0.6, MMIX LCG with split/derive and total bounded draws) satisfies the desired seeded, reproducible stream contract and is importable at engine's pinned 0.10. Engine keeps its counter-hashed stream (pinned `stream4 == 247664`) until a consumption change re-verifies the simulation goldens.
 
 ### ENG-PRESSURE-0015 — no maps or spatial-index structures (stdlib gap)
 
@@ -423,7 +449,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` + MNCS stdlib (map/grid structures
   with deterministic iteration).
 - **Evidence**: `boids.mncs` neighborhood fold; flock16 step cost.
-- **Status**: open.
+- **Status**: open at every profile (re-verified 2026-09-26 — no map/dictionary/grid structure through Source Profile 0.18; O(n²) remains the only expressible neighborhood). Canonical record: `MNCS-LANG-3B4301B2EFAF` ("No maps or spatial-index structures"), added this run with an initial `mncs-engine` observation.
 
 ### ENG-PRESSURE-0016 — workload scale vs orchestration timeouts; `steps` is not a cross-backend cost unit
 
@@ -458,7 +484,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   (`conformance.py` now records `TIMEOUT` at 1200 s instead of crashing).
 - **Evidence**: `time` outputs above; `scene-cranelift.out` single-case
   artifact; `conformance.py` timeout handling commit.
-- **Status**: open.
+- **Status**: open (re-verified 2026-09-26 — `steps` is still backend-local with no per-backend unit; heavy-corpus scale limits stand). The toolchain now also ships `mncs-riscv32`, `mncs-ebpf`, and `mncs-ptx64` adapters, but the engine matrix still covers the original five backends. Canonical record: `MNCS-LANG-8F49A242F22D` ("Step-cost and boundary-crossing pressure") with an `mncs-engine` STILL_REPRODUCES observation attached this run.
 
 ### ENG-PRESSURE-0017 — same-named functions in different modules break LLVM/C11/Cranelift lowering
 
@@ -501,7 +527,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Evidence**: bisect series (`ba`/`bb` pass, `f1` fails, `g1` passes
   after rename) with `unsupported` vs `returned` case statuses;
   `pressure-pins` FAIL-15 → PASS-15 on LLVM-IR across the rename commit.
-- **Status**: open (engine side worked around by globally-unique helper
+- **Status**: fixed upstream on LLVM-IR, pending elsewhere (re-verified 2026-09-26). A same-named `fx_mul` pair across two modules links and executes correctly on `mncs-llvm-ir` (returns 56, result `PASS`); C11/Cranelift/WASM re-verification is UNKNOWN. Engine keeps the globally-unique helper-name discipline (all pins added this run use audited unique names) as defense in depth.
   names; the language-side fix is qualified lowering).
 - **Second instance (campaign-02)**: `engine.image.color.invert` collided
   with `mncs.core.image.invert` through `framebuffer`'s transitive import
@@ -533,7 +559,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (bounded-sequence ceiling).
 - **Evidence**: `source-study` diagnostics quoted in
   `pressure/rejected/README.md`; 64-clean / 65-rejected bisect.
-- **Status**: open (engine side worked around with nested records).
+- **Status**: open at pinned profile; admitted upstream (re-verified 2026-09-26). Still reproduces at `mncs 0.10` (`MNE105` + `MNE186`); Source Profile 0.13 admits sequences/views to 1024 lanes — dissolves under a profile migration.
 
 ### ENG-PRESSURE-0019 — records cannot be generic (MNP123); generic functions need explicit args (MNE220)
 
@@ -560,7 +586,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   inference).
 - **Evidence**: `source-study` diagnostics quoted in
   `pressure/rejected/README.md`.
-- **Status**: open (engine side worked around with Nat-generic functions
+- **Status**: open in part (re-verified 2026-09-26). Still rejects at `mncs 0.10` with shifted codes (`MNP006`/`MNP007`/`MNP014`/`MNP053`/`MNP054`/`MNP061`/`MNP064`/`MNP213` — the historical `MNP123` family is gone). Generic-argument *inference* was admitted at Source Profile 0.13; generic *record* declarations stay unimplemented at every profile — that remainder is the genuine gap. Canonical record: `MNCS-LANG-019204D482CB` ("No generic record declarations") with an `mncs-engine` remainder observation attached this run.
   over flat buffers + concrete record wrappers).
 
 ### ENG-PRESSURE-0020 — repeat literals `[v; N]` are not expressible (MNP157)
@@ -581,7 +607,7 @@ with per-file expected diagnostics in that directory's `README.md`.
 - **Owner repository**: `mncs-language` (repeat-literal syntax).
 - **Evidence**: `source-study` diagnostics quoted in
   `pressure/rejected/README.md`.
-- **Status**: open (engine side works around with explicit literals and
+- **Status**: open at pinned profile; admitted upstream (re-verified 2026-09-26). Still reproduces at `mncs 0.10` (`MNP157` + `MNP061`); Source Profile 0.13 admits repeat literals (`ENG-0020`) — dissolves under a profile migration.
   `grow_fill<N>` loops).
 
 ### ENG-PRESSURE-0021 — rebinding a name in the same scope is rejected (MNE110)
@@ -604,7 +630,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   rebinding form).
 - **Evidence**: `source-study` diagnostic quoted in
   `pressure/rejected/README.md`.
-- **Status**: open (engine side works around with `v0`/`v1`/`v2`
+- **Status**: open at pinned profile; admitted upstream (re-verified 2026-09-26). Still reproduces at `mncs 0.10` (`MNE110`); Source Profile 0.13 admits same-scope shadowing (`ENG-0021`) — dissolves under a profile migration.
   suffixes throughout).
 
 ### ENG-PRESSURE-0022 — `select` evaluates both arms: a guarded trap still traps
@@ -641,7 +667,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   provide a lazy conditional).
 - **Evidence**: `seltest` runtime-failure transcript; `rasterizer.mncs`
   "select evaluates both sides" comment predates this entry.
-- **Status**: open (engine side works around with total-arms guards).
+- **Status**: answered — `select` strictness is intended semantics (re-verified 2026-09-26). The language pins eagerness as semantic in the Source Profile 0.8 documentation, citing this pressure; the lazy conditional expression now exists as uniform lazy `match` at Source Profile 0.13. Engine keeps the total-arms guards; consuming lazy `match` awaits a profile migration.
 
 ### ENG-PRESSURE-0023 — `fx_narrow_trunc` rounds off-by-one for negative products (doc hazard)
 
@@ -672,7 +698,7 @@ with per-file expected diagnostics in that directory's `README.md`.
   `scalar.mncs`; a rename or requantization belongs here, not upstream).
 - **Evidence**: `dbg-vx02` bisect transcript (`-10` vs `-11`);
   `simulation-collision` 9/9 against the faithful model.
-- **Status**: open (documented; behavior pinned by the collision
+- **Status**: open engine-internal (re-verified 2026-09-26 — documented quirk, still pinned by `simulation-collision#lane0-vx-step4`). No upstream action; a rename or requantization belongs here.
   corpus).
 
 ## Deliberately out of scope this run

@@ -85,19 +85,20 @@ Pressure campaign 01 (this run): 25 corpora, all passing on
 transform/quat/geometry), image (color/framebuffer), render/draw2d,
 rasterizer, scene (mesh/camera/cube scene), simulation
 (particles/boids/fields), two rendered examples, one cost benchmark,
-and the pressure regression pins. The 5-backend matrix (25 corpora ×
-reference/WASM/LLVM-IR/C11/Cranelift = 125 cells) stands at 121 PASS +
-4 classified known divergences (`tests/known-divergences.json`:
-`math-scalar#isqrt-max` on LLVM-IR/C11 under ENG-PRESSURE-0006,
-`pressure-shr-u64` on WASM under ENG-PRESSURE-0001), zero unclassified
-failures. Run it with `scripts/conformance.py --matrix`. The pressure ledger (`docs/PRESSURE.md`)
+and the pressure regression pins. The September 5-backend matrix
+(25 corpora × reference/WASM/LLVM-IR/C11/Cranelift = 125 cells) stood
+at 121 PASS + 4 classified known divergences, zero unclassified
+failures; the 2026-09-26 re-verification re-ran those 4 divergent
+cells on the current toolchain and all pass with no exceptions, so
+`tests/known-divergences.json` is now empty. Run the matrix with
+`scripts/conformance.py --matrix`. The pressure ledger (`docs/PRESSURE.md`)
 holds ENG-PRESSURE-0001..0017 with minimized reproducers; two entries
 were refined by evidence this run (0006 is u64 argument high-bit loss,
 not isqrt; 0011 is elaboration rejection, not corruption) and one did
 not reproduce (0003). Deliberately unproven: PTX/GPU execution, Fabric
 distribution, verifier loops, window/input boundaries.
 
-Pressure campaign 02 (branch `engine/pressure-campaign-02`, in progress):
+Pressure campaign 02 (merged to `main` as `67c65ba`):
 generic/large/bridge image modules, native PPM artifacts
 (`evidence/c02/*.ppm`), NDC clip + perspective-correct texturing in the
 rasterizer (reference-exact vs independent models), ledger extended to
@@ -111,6 +112,32 @@ Final matrix for the new corpora: 9 corpora × 5 backends = 45/45 PASS
 raster-rasterizer 16, scene-scene 14, scene-camera 5, pressure-pins 18,
 simulation-collision 9), zero divergences. Evidence under
 `MNCS_EVIDENCE_DIR` (`/home/epi13/mncs-engine-evidence/c02-matrix`).
+
+Modernization campaign 03 (2026-09-26, this run): every ledger entry
+re-verified against the current toolchain (`mncs 0.1.0`) at engine's
+pinned `mncs 0.10` profile. Eight entries no longer reproduce
+(0001/0005/0006/0007/0008/0009/0011/0017 — fixed upstream); the repaired
+frontend reproducers are promoted to passing pins
+(`pressure.shift_op`, `pressure.enum_seq`, `pressure.enum_record`,
+`pressure.nest_arg`, `pressure.nest_result`, plus operator-form
+`bitops` probes and the `nested_seq` import), taking
+`tests/corpora/pressure-pins.json` from 18 to 27 cases — PASS(27) on
+`mncs-research-bytecode` and `mncs-llvm-ir`. All four previously
+classified divergences now pass with no exceptions, so
+`tests/known-divergences.json` is empty (`pressure-shr-u64` PASS(2) on
+WASM; `math-scalar` PASS(30) on LLVM-IR and C11). Nine further entries
+are repaired upstream at Source Profile 0.12/0.13 but still reproduce
+at the pinned 0.10 (float tier, iteration/sequence ceilings, u64
+domains, stdlib RNG, repeat literals, shadowing, generic inference,
+lazy `match`); the profile migration that consumes them is the leading
+remaining debt (see `docs/ARCHITECTURE.md`). Genuinely open at every
+profile: unbounded sequences, maps/spatial index, cost-unit/scale,
+generic record declarations — published through the canonical Commons
+pressure exchange (see `docs/PRESSURE.md`) — plus engine-internal 0023.
+The September matrices above stand as historical evidence; only the
+cells listed in this paragraph were re-run on the current toolchain.
+Deliberately unproven: PTX/GPU execution, Fabric distribution,
+verifier loops, window/input boundaries.
 
 ## License
 

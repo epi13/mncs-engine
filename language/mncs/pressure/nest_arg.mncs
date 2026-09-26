@@ -1,0 +1,18 @@
+mncs 0.10;
+
+// Promoted regression pin for ENG-PRESSURE-0011 (bare nested sequence as a
+// cross-module function argument).
+//
+// The historical rejection (`MNE117` + `MNE133`) no longer reproduces on
+// the current toolchain: this module elaborates (two
+// `integer-overflow` obligations, no elaboration errors) and reads the
+// far cell on the reference backend. Formerly
+// `language/mncs/pressure/rejected/n0011a.mncs`.
+module pressure.nest_arg;
+
+use pressure.nest_lib as lib;
+
+fn probe_cross_arg() -> (result: i64) {
+    let grid: [[i64; 2]; 2] = [[1, 2], [3, 4]];
+    return lib.nest_read_cell(grid, 1, 1);
+}

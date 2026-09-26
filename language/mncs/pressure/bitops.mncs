@@ -1,8 +1,15 @@
 mncs 0.10;
 
-// Minimized reproducer for ENG-PRESSURE-0009: integer `|`/`&` do not exist
-// in MNCS (byte-only), so channel extraction must use division/modulo
-// arithmetic. Desired: `(px >> 8) & 255`.
+// Minimized reproducer for ENG-PRESSURE-0009: integer `|`/`&` did not
+// exist in MNCS (byte-only) when this module was written, so channel
+// extraction uses division/modulo arithmetic. Desired: `(px >> 8) & 255`.
+//
+// Update (2026-09-26 campaign): integer `|`/`&` now elaborate and execute
+// on the current toolchain at this profile (`256 | 255 == 511`,
+// `256 & 255 == 0`, reference backend), so the operator forms below pin
+// the repaired behavior next to the arithmetic equivalent. The engine
+// pack/unpack bodies keep the arithmetic spelling until a profile
+// migration re-verifies every golden's step counts.
 module pressure.bitops;
 
 fn probe_unpack_b(px: i64) -> (result: i64) {
@@ -11,4 +18,14 @@ fn probe_unpack_b(px: i64) -> (result: i64) {
 
 fn probe_unpack_b_val() -> (result: i64) {
     return probe_unpack_b(4278190335);
+}
+
+fn probe_or_val() -> (result: i64) {
+    let x: i64 = 256;
+    return x | 255;
+}
+
+fn probe_and_val() -> (result: i64) {
+    let x: i64 = 256;
+    return x & 255;
 }

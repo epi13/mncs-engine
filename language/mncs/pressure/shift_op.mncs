@@ -1,0 +1,23 @@
+mncs 0.10;
+
+// Promoted regression pin for ENG-PRESSURE-0005: i64 arithmetic shift.
+//
+// The historical rejection (`MNB017`: shift-count literals elaborating as
+// u64 while the body checker demanded the count match the value type) no
+// longer reproduces on the current toolchain: `x >> 1` elaborates with
+// zero unresolved obligations and executes as an arithmetic shift
+// (`100 >> 1 == 50`, `-7 >> 1 == -4`, reference backend). Formerly
+// `language/mncs/pressure/rejected/n0005.mncs`.
+module pressure.shift_op;
+
+fn probe_shr_op() -> (result: i64) {
+    let x: i64 = 100;
+    return x >> 1;
+}
+
+fn probe_shr_neg() -> (result: i64) {
+    // NOTE: `-7` is not a parseable atom below profile 0.13 (MNP064), so
+    // the negative probe spells the value as `0 - 7`.
+    let x: i64 = 0 - 7;
+    return x >> 1;
+}

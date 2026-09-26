@@ -1,0 +1,23 @@
+mncs 0.10;
+
+// Promoted regression pin for ENG-PRESSURE-0007 (cross-module record
+// payload).
+//
+// The historical rejection (`MNB063` on construction, `MNB066` on
+// projection for a cross-module record enum payload) no longer reproduces
+// on the current toolchain: this module elaborates with zero unresolved
+// obligations and projects the record on the reference backend. Formerly
+// `language/mncs/pressure/rejected/n0007.mncs`.
+module pressure.enum_record;
+
+use pressure.enum_record_lib as lib;
+
+enum E { Ok { r: lib.Ext }, Bad }
+
+fn probe_record_payload() -> (result: i64) {
+    let e: E = E.Ok { r: lib.Ext { v: 3 } };
+    return match e {
+        E.Ok { r } => lib.record_get(r),
+        Bad => 0,
+    };
+}

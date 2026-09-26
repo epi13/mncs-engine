@@ -1,0 +1,14 @@
+mncs 0.10;
+
+// Shared callee for the promoted ENG-PRESSURE-0007 pin
+// (`pressure.enum_record`). Formerly
+// `language/mncs/pressure/rejected/n0007lib.mncs`; the accessor is renamed
+// to keep a globally-unique helper name across co-linked engine modules
+// (see ENG-PRESSURE-0017).
+module pressure.enum_record_lib;
+
+record Ext { v: i64 }
+
+fn record_get(r: Ext) -> (result: i64) {
+    return r.v;
+}
