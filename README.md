@@ -1,5 +1,8 @@
 # mncs-engine
 
+<!-- MNCS:generated:begin -->
+<!-- MNCS:generated:end -->
+
 Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS, designed to pressure language semantics and backend correctness across CPU, WASM, CUDA/PTX, and future targets.
 
 `mncs-engine` begins as a language and backend pressure system, not as a conventional game engine. The goal is to make demanding spatial, numerical, rendering, simulation, and massively parallel workloads first-class MNCS programs and use their behavior as evidence about the language, standard library, compiler, runtimes, and backends.

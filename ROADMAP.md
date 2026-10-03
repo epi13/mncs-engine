@@ -1,5 +1,8 @@
 # mncs-engine roadmap
 
+<!-- MNCS:generated:begin -->
+<!-- MNCS:generated:end -->
+
 This roadmap is a pressure sequence, not a feature checklist. Each stage should expose language/backend gaps before the next layer raises complexity.
 
 Status after pressure campaign 01 is noted per stage below.
