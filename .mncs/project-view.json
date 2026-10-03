@@ -1,0 +1,22 @@
+{
+  "capabilities": [
+    {
+      "contract": "engine-workloads",
+      "fingerprint_sources": [
+        "language/mncs/engine/"
+      ],
+      "kind": "mncs-library",
+      "stability": "experimental",
+      "version": "0.1"
+    }
+  ],
+  "dependencies": [],
+  "entry": [
+    "python3 scripts/conformance.py --matrix"
+  ],
+  "purpose": "Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.",
+  "repository": "mncs-engine",
+  "schema_version": "mncs.project-view/1",
+  "source_identity": "sha256:cad572cd245f545587a359619cff547899acee12d9b15074220248ab6f1ec92e",
+  "structure": {}
+}

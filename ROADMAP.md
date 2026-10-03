@@ -1,6 +1,9 @@
 # mncs-engine roadmap
 
 <!-- MNCS:generated:begin -->
+## Evidence-bound roadmap
+
+- **complete** — Declared ambient projection surfaces satisfy their contract (`mncs-engine:projection-conformance`)
 <!-- MNCS:generated:end -->
 
 This roadmap is a pressure sequence, not a feature checklist. Each stage should expose language/backend gaps before the next layer raises complexity.

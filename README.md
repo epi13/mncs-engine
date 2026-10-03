@@ -1,6 +1,19 @@
 # mncs-engine
 
 <!-- MNCS:generated:begin -->
+## Project entry
+
+Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.
+
+```bash
+python3 scripts/conformance.py --matrix
+```
+
+Declared capabilities (declarations do not establish execution health):
+
+- `engine-workloads/0.1` — mncs-library (experimental)
+
+Semantic sources and ownership: `.mncs/projections.json`.
 <!-- MNCS:generated:end -->
 
 Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS, designed to pressure language semantics and backend correctness across CPU, WASM, CUDA/PTX, and future targets.
