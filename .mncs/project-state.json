@@ -2,7 +2,7 @@
   "schema_version": "mncs.project-intent/1",
   "purpose": "Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.",
   "entry": [
-    "python3 scripts/conformance.py --matrix"
+    "env MNCS_LIBRARY_PATH=language/mncs ../mncs-language/target/release/mncs experiment run language/mncs/engine/math/geometry.mncs --backend mncs-research-bytecode --corpus tests/corpora/math-geometry.json --output-dir target/conformance/math-geometry/mncs-research-bytecode"
   ],
   "milestones": [
     {

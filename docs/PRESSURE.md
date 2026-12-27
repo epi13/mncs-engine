@@ -454,7 +454,7 @@ engine-local historical source with per-entry status.
 ### ENG-PRESSURE-0016 — workload scale vs orchestration timeouts; `steps` is not a cross-backend cost unit
 
 - **Area**: backend (execution cost) + evidence model (cost-report
-  comparability) + orchestration (`scripts/conformance.py`).
+  comparability) + orchestration (per-cell manifest deadlines).
 - **Workload**: `scene-scene` corpus (14 cases, 12-triangle raster frames
   each) on reference and Cranelift.
 - **Desired MNCS expression**: n/a (this is about cost, not expression):
@@ -481,9 +481,9 @@ engine-local historical source with per-entry status.
   `steps` until its unit is defined per backend.
 - **Owner repository**: `mncs-language` (backend execution cost,
   cost-report semantics); orchestration half fixed here
-  (`conformance.py` now records `TIMEOUT` at 1200 s instead of crashing).
+  (each manifest command declares a 1200 s timeout).
 - **Evidence**: `time` outputs above; `scene-cranelift.out` single-case
-  artifact; `conformance.py` timeout handling commit.
+  artifact; historical runner timeout handling commit.
 - **Status**: open (re-verified 2026-09-26 — `steps` is still backend-local with no per-backend unit; heavy-corpus scale limits stand). The toolchain now also ships `mncs-riscv32`, `mncs-ebpf`, and `mncs-ptx64` adapters, but the engine matrix still covers the original five backends. Canonical record: `MNCS-LANG-8F49A242F22D` ("Step-cost and boundary-crossing pressure") with an `mncs-engine` STILL_REPRODUCES observation attached this run.
 
 ### ENG-PRESSURE-0017 — same-named functions in different modules break LLVM/C11/Cranelift lowering
@@ -709,7 +709,6 @@ engine-local historical source with per-entry status.
   loops (Stage 8).
 - Window/surface/input runtime boundaries (bootstrap expectation 11):
   no workload needed them yet.
-- `mncs-actions` conformance orchestration: `scripts/conformance.py`
-  remains the orchestrator; no claim is made that it satisfies the Actions
-  evidence model.
+- `mncs-actions` conformance orchestration: the repository declares native
+  experiment commands. Actions evidence admission remains unverified.
 

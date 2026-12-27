@@ -1,0 +1,38 @@
+mncs 0.16;
+// Write into a caller-granted directory. Creation is exclusive.
+// The renderer owns the bytes and this module owns file transport.
+module export;
+
+use engine.render.ppm as ppm;
+
+fn rect8() -> (result: u64)
+    capability fs_root
+    effect fs_write authorized_by fs_root
+{
+    let name: [byte; 9] = [114, 101, 99, 116, 56, 46, 112, 112, 109];
+    let header: [byte; 11] = ppm.probe_ppm8_head();
+    let pixels: [[byte; 3]; 64] = ppm.probe_ppm8_body();
+    let file: u64 = fs_create_file(name[0..9], header[0..11]);
+    iterate i over pixels carrying size: u64 = 11 {
+        let pixel: [byte; 3] = pixels[i];
+        let added: u64 = fs_append_bytes_at(file, pixel[0..3]);
+        next size = size +% added;
+    }
+    return size;
+}
+
+fn blank16() -> (result: u64)
+    capability fs_root
+    effect fs_write authorized_by fs_root
+{
+    let name: [byte; 11] = [98, 108, 97, 110, 107, 49, 54, 46, 112, 112, 109];
+    let header: [byte; 13] = ppm.probe_ppm16_head();
+    let rows: [[byte; 48]; 16] = ppm.probe_ppm16_body();
+    let file: u64 = fs_create_file(name[0..11], header[0..13]);
+    iterate i over rows carrying size: u64 = 13 {
+        let row: [byte; 48] = rows[i];
+        let added: u64 = fs_append_bytes_at(file, row[0..48]);
+        next size = size +% added;
+    }
+    return size;
+}

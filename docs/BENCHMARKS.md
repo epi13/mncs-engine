@@ -26,5 +26,5 @@ Notes:
   counts in six digits (cf. ENG-PRESSURE-0016 in `docs/PRESSURE.md`).
   Until each backend defines its `steps` unit, only same-backend
   step deltas across compiler versions are meaningful.
-- Re-run: `python3 scripts/conformance.py --backend <b> bench-pool`, then
+- Re-run: `env MNCS_LIBRARY_PATH=language/mncs ../mncs-language/target/release/mncs experiment run benches/pool.mncs --backend mncs-research-bytecode --corpus tests/corpora/bench-pool.json --output-dir target/conformance/bench-pool/mncs-research-bytecode`, then
   read `steps` from the backend's `result.json` under the evidence dir.

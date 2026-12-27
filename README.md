@@ -6,7 +6,7 @@
 Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.
 
 ```bash
-python3 scripts/conformance.py --matrix
+env MNCS_LIBRARY_PATH=language/mncs ../mncs-language/target/release/mncs experiment run language/mncs/engine/math/geometry.mncs --backend mncs-research-bytecode --corpus tests/corpora/math-geometry.json --output-dir target/conformance/math-geometry/mncs-research-bytecode
 ```
 
 Declared capabilities (declarations do not establish execution health):
@@ -47,12 +47,11 @@ language/mncs/pressure/
                  regression net, and documented known-failing cases
 examples/        standalone MNCS programs (fountain, flock)
 benches/         deterministic cost workloads with step budgets
-tests/corpora/   baked expectations run by scripts/conformance.py
+tests/corpora/   expected results for native experiments
 docs/            architecture, pressure ledger, benchmarks, guidance
 ```
 
-Only `engine/`, `pressure/`, `examples/`, and `benches/` hold executable
-MNCS. Not yet started: `compute/` (target-neutral parallelism),
+Executable MNCS lives in `language/mncs/`, `examples/` and `benches/`. Not yet started: `compute/` (target-neutral parallelism),
 `platform/` (window/input/surface contracts), `evidence/` (observation
 schema). The repository should not accumulate decorative placeholder modules.
 
@@ -94,6 +93,41 @@ See [`rfcs/README.md`](rfcs/README.md).
 
 `mncs-engine` is a consumer and pressure source for `mncs-language` and its stdlib/backends. It should integrate with Fabric for heterogeneous execution and with MNCS Actions for evidence-backed conformance once those boundaries are wired. Micro-verifiers and learned advisory components may consume engine evidence, but correctness must not depend on an opaque model prediction.
 
+## Native conformance
+
+The project entry runs one quick geometry check from the repository root.
+The complete matrix lives in [the manifest](.mncs/project.json) under
+`contracts.tests`. Each of the 30 corpora has five independent commands
+for research bytecode, portable WASM, LLVM IR, C11 and Cranelift.
+Select a cell by its `<corpus>-<backend>` name or run every command
+through a family manifest consumer. Each command has a 1,200 second
+budget. The environment setting supplies the engine import root and,
+for the image bridge, the sibling standard library. Use the release CLI
+from the sibling language checkout.
+
+Require a successful exit and a matching result for every case in the
+corpus. Missing results, timeouts and mismatches fail the cell. There
+are no exceptions. Inspect the individual results in
+`target/conformance/<corpus>/<backend>/result.json`. A single passing
+entry does not establish matrix coverage. Register any new corpus for
+all five backends.
+
+## Exporting reference frames
+
+The Profile 0.16 [export module](language/mncs/export.mncs) writes the
+renderer's header and payload directly. Grant an existing, empty output
+directory. Each call creates one file exclusively and returns its size.
+Use a fresh directory after an interrupted write.
+
+```bash
+../mncs-language/target/release/mncs call language/mncs/export.mncs --module export --function rect8 --args tests/no-args.json --library language/mncs --grant-fs fs_root=target/frame --no-cache
+../mncs-language/target/release/mncs call language/mncs/export.mncs --module export --function blank16 --args tests/no-args.json --library language/mncs --grant-fs fs_root=target/frame --no-cache
+```
+
+Compare `rect8.ppm` (203 bytes) and `blank16.ppm` (781 bytes) byte for
+byte with the fixtures in `evidence/c02/`. The rendering probes remain
+pure and run without filesystem grants across all five backends.
+
 ## Current status
 
 Pressure campaign 01 (this run): 25 corpora, all passing on
@@ -106,8 +140,7 @@ and the pressure regression pins. The September 5-backend matrix
 at 121 PASS + 4 classified known divergences, zero unclassified
 failures; the 2026-09-26 re-verification re-ran those 4 divergent
 cells on the current toolchain and all pass with no exceptions, so
-`tests/known-divergences.json` is now empty. Run the matrix with
-`scripts/conformance.py --matrix`. The pressure ledger (`docs/PRESSURE.md`)
+`tests/known-divergences.json` is now empty. See [Native conformance](#native-conformance) for the current matrix. The pressure ledger (`docs/PRESSURE.md`)
 holds ENG-PRESSURE-0001..0017 with minimized reproducers; two entries
 were refined by evidence this run (0006 is u64 argument high-bit loss,
 not isqrt; 0011 is elaboration rejection, not corruption) and one did

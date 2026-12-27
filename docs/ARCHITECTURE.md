@@ -109,8 +109,7 @@ What Engine explicitly does not own (and does not duplicate):
   `mncs-debug`, `mncs-doctor`): Engine consumes them (Doctor health
   checks run clean except version-drift; corpora stay the execution
   conformance vehicle as in `mncs-math`/`mncs-numerics`), it does not
-  reimplement them. `scripts/conformance.py` remains orchestration
-  over `mncs experiment run` — every assertion lives in corpora,
+  reimplement them. The manifest declares each cell directly through `mncs experiment run` — every assertion lives in corpora,
   every implementation in `.mncs`.
 - **Pressure lifecycle authority** (Commons exchange): the ledger here
   is the engine-local historical source; canonical cross-family state

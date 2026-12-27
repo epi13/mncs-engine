@@ -48,7 +48,7 @@ checksums cross-validated against draw2d and independent Python
 fixed-point models; campaign-02 added NDC clip goldens
 `clip-inside/straddle/straddle-count/behind/graze` and
 perspective-correct texturing goldens `persp`/`persp-left-count`);
-matrix automation in place via `scripts/conformance.py`.
+matrix commands declared in `.mncs/project.json`.
 
 ## Stage 3 — heterogeneous compute
 

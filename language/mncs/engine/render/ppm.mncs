@@ -9,12 +9,8 @@ mncs 0.10;
 //   - 16x16: [byte; 13] header ("P6\n16 16\n255\n") + [[byte; 48]; 16] body
 //     (sixteen 16-pixel rows; a flat 768-lane body would exceed the ceiling,
 //     and the two-digit dims are spelled, not computed — ENG-PRESSURE-0023).
-// MNCS cannot write files, create streams, or print (ENG-PRESSURE-0022):
-// each probe returns its buffer across the experiment boundary as a value,
-// and `scripts/extract_artifact.py` concatenates the documented buffers
-// verbatim to disk. That script contains no engine semantics — no colors,
-// no layout, no pixels — only transport. If it ever grew any, that would
-// be a policy violation, not an optimization.
+// The optional export module writes these buffers under an explicit
+// filesystem grant. The probes themselves remain effect-free.
 module engine.render.ppm;
 
 use engine.image.framebuffer as fb;
