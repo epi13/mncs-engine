@@ -1,0 +1,14 @@
+mncs 0.12;
+module engine.math.picking;
+
+// Inclusive axis-aligned ellipse in screen coordinates. A collapsed
+// sprite has no selectable area. Reject outside the box before division
+// to keep normalized coordinates bounded even for tiny radii.
+fn ellipse(dx: f64, dy: f64, rx: f64, ry: f64) -> (result: bool) {
+    if (rx <= 0.0) || (ry <= 0.0) { return false; }
+    if (dx > rx) || (dx < (0.0 - rx)) { return false; }
+    if (dy > ry) || (dy < (0.0 - ry)) { return false; }
+    let x: f64 = dx / rx;
+    let y: f64 = dy / ry;
+    return ((x * x) + (y * y)) <= 1.0;
+}

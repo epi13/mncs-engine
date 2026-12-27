@@ -158,3 +158,19 @@ verifier loops, window/input boundaries.
 ## License
 
 Apache-2.0, consistent with the MNCS project family.
+
+### Binary64 motion and picking
+
+The `engine.simulation.motion` module provides capped acceleration, sinusoidal
+motion, and bounded proportional steering. `engine.math.picking` tests a
+point against an axis-aligned ellipse with inclusive edges. Supply finite
+screen-space values and seconds for the time and frequency pair. These
+modules use profile 0.12. The portable WebAssembly target imports
+`mncs.sin` for oscillation.
+
+Run the native tests from this repository with the language CLI and a
+sibling mncs-test checkout.
+
+```sh
+mncs test tests/motion.mncs --library language/mncs --library ../mncs-test/native --format text
+```

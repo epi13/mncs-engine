@@ -1,0 +1,31 @@
+mncs 0.19;
+module engine.tests.motion;
+use engine.simulation.motion as m;
+use engine.math.picking as pick;
+use mncs.test.assertions;
+use mncs.test.suite;
+
+test speed_cap() -> (result: TestResult) {
+    let before: f64 = m.accelerated(12.0, 2.0, 0.5, 2.5);
+    let after: f64 = m.accelerated(12.0, 2.0, 10.0, 2.5);
+    return from_assertion(equals_bool(true, (before == 13.0) && (after == 17.0), 101));
+}
+
+test steering_limits() -> (result: TestResult) {
+    let down: f64 = m.steering(100.0, 0.0, 1.2, 20.0);
+    let up: f64 = m.steering(0.0, 100.0, 1.2, 20.0);
+    let near: f64 = m.steering(0.0, 2.0, 1.5, 20.0);
+    return from_assertion(equals_bool(true, ((down == (0.0 - 20.0)) && (up == 20.0)) && (near == 3.0), 102));
+}
+
+test wave() -> (result: TestResult) {
+    let crest: f64 = m.oscillation(0.5, 2.0, 0.5707963267948966, 8.0);
+    return from_assertion(equals_bool(true, (crest > 7.999999999) && (crest <= 8.0), 103));
+}
+
+test ellipse_boundary() -> (result: TestResult) {
+    let edge: bool = pick.ellipse(0.0 - 4.0, 0.0, 4.0, 2.0);
+    let corner: bool = pick.ellipse(4.0, 2.0, 4.0, 2.0);
+    let flat: bool = pick.ellipse(0.0, 0.0, 4.0, 0.0);
+    return from_assertion(equals_bool(true, edge && (!(corner || flat)), 104));
+}
