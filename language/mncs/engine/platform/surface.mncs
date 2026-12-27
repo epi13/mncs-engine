@@ -74,7 +74,7 @@ fn spatial(sound: Paint, pan: f64, amount: f64, cutoff: f64, rate: i32) -> (resu
     let b0: f64 = select(bypass,1.0,(1.0 - cos(w)) / (2.0 * a));
     let a1: f64 = select(bypass,0.0,(0.0 - 2.0) * cos(w) / a);
     return command(Primitive.Sound,sound.resource,cos(angle) * gain,sin(angle) * gain,
-        b0,a1,0,rate,sound.sw,sound.sh,0,sound.value);
+        b0,a1,0,rate,sound.sw,sound.sh,sound.color,sound.value);
 }
 
 // The caller retains two input and two output samples across block boundaries.
@@ -209,4 +209,44 @@ fn onset(value: i64, ms: i32, rate: i32, frame: i64) -> (result: f64) {
     if u >= 1.0 { return 1.0; }
     let floor_gain: f64 = 0.0001 / target;
     return floor_gain + (1.0 - floor_gain) * select(u < 0.0,0.0,u);
+}
+
+// Color is unused for sound. Reserve it for the outgoing voice duration.
+fn release(sound: Paint, ms: i32) -> (result: Paint) {
+    if sound.sx != 0 { return sound; }
+    return command(sound.kind,sound.resource,sound.x,sound.y,sound.width,sound.height,
+        sound.sx,sound.sy,sound.sw,sound.sh,select(ms > 0,ms,0) as i64,sound.value);
+}
+
+// Find the multiplier for 1024 equal intervals, using ten squarings
+// per candidate. The target lies in [0.0001,1], so its root exceeds 0.99.
+fn root_step(target: f64, base: f64, step: f64) -> (result: f64) {
+    let x: f64 = base + step;
+    let a: f64 = x * x;
+    let b: f64 = a * a;
+    let c: f64 = b * b;
+    let d: f64 = c * c;
+    let e: f64 = d * d;
+    let f: f64 = e * e;
+    let g: f64 = f * f;
+    let h: f64 = g * g;
+    let i: f64 = h * h;
+    return select(i * i <= target,x,base);
+}
+fn root_bits(target: f64, base: f64, step: f64) -> (result: f64) {
+    let a: f64 = root_step(target,base,step);
+    let b: f64 = root_step(target,a,step / 2.0);
+    let c: f64 = root_step(target,b,step / 4.0);
+    return root_step(target,c,step / 8.0);
+}
+fn release_ratio(gain: f64) -> (result: f64) {
+    if gain <= 0.0001 { return 1.0; }
+    let target: f64 = 0.0001 / gain;
+    let a: f64 = root_bits(target,0.99,0.005);
+    let b: f64 = root_bits(target,a,0.005 / 16.0);
+    let c: f64 = root_bits(target,b,0.005 / 256.0);
+    let d: f64 = root_bits(target,c,0.005 / 4096.0);
+    let e: f64 = root_bits(target,d,0.005 / 65536.0);
+    let f: f64 = root_bits(target,e,0.005 / 1048576.0);
+    return root_bits(target,f,0.005 / 16777216.0);
 }

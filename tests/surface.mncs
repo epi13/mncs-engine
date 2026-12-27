@@ -130,3 +130,13 @@ test voice_onset() -> (result: TestResult) {
     let ramp: bool = (first == 0.0002) && ((half > 0.50009) && (half < 0.50011));
     return from_assertion(equals_bool(true,fields && (ramp && ends),216));
 }
+
+test stolen_voice() -> (result: TestResult) {
+    let shot: ui.Paint = ui.release(ui.attack(ui.audio(5,0,1.0),12),18);
+    let voice: ui.Paint = ui.spatial(shot,0.0,1.0,9000.0,32000);
+    let looped: ui.Paint = ui.release(ui.audio(5,1,1.0),18);
+    let fields: bool = (voice.color == 18) && ((voice.sh == 12) && (looped.color == 0));
+    let ratio: f64 = ui.release_ratio(1.0);
+    let curve: bool = (ratio > 0.99104585) && (ratio < 0.99104587);
+    return from_assertion(equals_bool(true,fields && (curve && (ui.release_ratio(0.0) == 1.0)),217));
+}
