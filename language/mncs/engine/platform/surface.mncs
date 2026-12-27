@@ -74,7 +74,7 @@ fn spatial(sound: Paint, pan: f64, amount: f64, cutoff: f64, rate: i32) -> (resu
     let b0: f64 = select(bypass,1.0,(1.0 - cos(w)) / (2.0 * a));
     let a1: f64 = select(bypass,0.0,(0.0 - 2.0) * cos(w) / a);
     return command(Primitive.Sound,sound.resource,cos(angle) * gain,sin(angle) * gain,
-        b0,a1,0,rate,sound.sw,0,0,sound.value);
+        b0,a1,0,rate,sound.sw,sound.sh,0,sound.value);
 }
 
 // The caller retains two input and two output samples across block boundaries.
@@ -186,4 +186,27 @@ fn ring(cx: f64, cy: f64, radius: f64, stroke: f64, color: i64, slot: i32) -> (r
     if right <= left { return skip(); }
     let offset: i32 = select((slot % 2) == 0,0 -| right,left);
     return fill(cx + (offset as f64),cy + (row as f64),(right -| left) as f64,1.0,color);
+}
+
+// One-shot onset in milliseconds. Loop gains use the scene clock instead.
+fn attack(sound: Paint, ms: i32) -> (result: Paint) {
+    if sound.sx != 0 { return sound; }
+    return command(sound.kind,sound.resource,sound.x,sound.y,sound.width,sound.height,
+        sound.sx,sound.sy,sound.sw,select(ms > 0,ms,0),sound.color,sound.value);
+}
+
+fn volume(value: i64) -> (result: f64) {
+    if value == 0 { return 1.0; }
+    return ((value -| 1) as f64) / 1000000.0;
+}
+
+// A frame shares one envelope across all channels, after spatial filtering.
+// SDL applies the target volume separately. Keep quiet voices below target.
+fn onset(value: i64, ms: i32, rate: i32, frame: i64) -> (result: f64) {
+    let target: f64 = volume(value);
+    if (ms <= 0) || ((rate <= 0) || (target <= 0.0001)) { return 1.0; }
+    let u: f64 = (frame as f64) * 1000.0 / ((rate as f64) * (ms as f64));
+    if u >= 1.0 { return 1.0; }
+    let floor_gain: f64 = 0.0001 / target;
+    return floor_gain + (1.0 - floor_gain) * select(u < 0.0,0.0,u);
 }

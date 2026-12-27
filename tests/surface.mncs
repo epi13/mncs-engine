@@ -119,3 +119,14 @@ test annulus_runs() -> (result: TestResult) {
     let edge: bool = (ui.half_span(63.0,0.0) == 63) && (ui.half_span(10.0,11.0) == 0);
     return from_assertion(equals_bool(true,open && (mirror && edge),215));
 }
+
+test voice_onset() -> (result: TestResult) {
+    let voice: ui.Paint = ui.spatial(ui.voices(ui.attack(ui.audio(7,0,0.5),12),3),0.0,1.0,9000.0,32000);
+    let looped: ui.Paint = ui.attack(ui.audio(7,1,0.5),12);
+    let fields: bool = (voice.sh == 12) && ((voice.sw == 3) && (looped.sh == 0));
+    let first: f64 = ui.onset(voice.value,voice.sh,32000,0);
+    let half: f64 = ui.onset(voice.value,voice.sh,32000,192);
+    let ends: bool = (ui.onset(voice.value,12,32000,384) == 1.0) && (ui.onset(1,12,48000,0) == 1.0);
+    let ramp: bool = (first == 0.0002) && ((half > 0.50009) && (half < 0.50011));
+    return from_assertion(equals_bool(true,fields && (ramp && ends),216));
+}
