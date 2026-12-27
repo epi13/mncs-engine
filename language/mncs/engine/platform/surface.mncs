@@ -4,7 +4,7 @@ module engine.platform.surface;
 // Immutable display-list commands for a logical canvas. Coordinates and
 // texture rectangles are in pixels. Colors use 0xRRGGBBAA. Resource 0
 // is reserved. Negative texture width mirrors the source horizontally.
-enum Primitive { End, Skip, Fill, Texture, Text, Number, Sound, Exit }
+enum Primitive { End, Skip, Fill, Texture, Text, Number, Sound, Exit, Transport }
 record Paint {
     color: i64, height: f64, kind: Primitive, resource: i32,
     sh: i32, sw: i32, sx: i32, sy: i32, value: i64, width: f64, x: f64, y: f64
@@ -128,4 +128,11 @@ fn fade(level: f64, enabled: bool, elapsed: f64, attack: f64, release: f64) -> (
     let step: f64 = select(elapsed > 0.0,elapsed,0.0) / span;
     let value: f64 = select(enabled,level + step,level - step);
     return select(value < 0.0,0.0,select(value > 1.0,1.0,value));
+}
+
+// Issue before the first sound command. Leaving a suspended scene can
+// discard queued samples instead of replaying them in the next scene.
+fn transport(paused: bool, discard_on_resume: bool) -> (result: Paint) {
+    return command(Primitive.Transport,0,0.0,0.0,0.0,0.0,0,0,0,0,0,
+        select(paused,1,select(discard_on_resume,2,0)));
 }

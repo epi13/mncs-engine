@@ -91,3 +91,10 @@ test reversible_envelope() -> (result: TestResult) {
     let reversal: bool = (up == 0.5) && (down == 0.25);
     return from_assertion(equals_bool(true,reversal && ((again == 1.0) && ((stop == 0.0) && (snap == 1.0))),211));
 }
+
+test audio_transport() -> (result: TestResult) {
+    let pause: ui.Paint = ui.transport(true,true);
+    let resume: ui.Paint = ui.transport(false,false);
+    let leave: ui.Paint = ui.transport(false,true);
+    return from_assertion(equals_bool(true,(pause.value == 1) && ((resume.value == 0) && (leave.value == 2)),212));
+}

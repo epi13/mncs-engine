@@ -736,5 +736,7 @@ gaps were sample scheduling, positional audio and per-cue voice pools.
 The native consumer now uses per-cue voice limits, stereo filtering and
 linear gain envelopes in MNCS. The surface fade primitive takes elapsed
 milliseconds and returns the next normalized level. Overlapping channel
-gains are updated at frame boundaries. Sample-accurate scheduling and
-retaining the playback position of a suspended stream remain open.
+gains are updated at frame boundaries. The Transport command suspends
+streams without dropping their queued samples. An application leaving a
+paused scene can instead discard those streams. Sample-accurate scheduling
+remains open.
