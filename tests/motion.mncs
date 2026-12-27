@@ -43,3 +43,21 @@ test crossing_at_vertex() -> (result: TestResult) {
     let flat: bool = pick.crosses(0.0, 1.0, 1.0, 1.0, 2.0, 1.0);
     return from_assertion(equals_bool(true, upper && (!(lower || flat)), 106));
 }
+
+test path_and_polygon() -> (result: TestResult) {
+    let a: pick.Projection = pick.edge(pick.start_projection(),0.25,0.25,0.0,0.0,1.0,0.0);
+    let b: pick.Projection = pick.edge(a,0.25,0.25,1.0,0.0,1.0,1.0);
+    let c: pick.Projection = pick.edge(b,0.25,0.25,1.0,1.0,0.0,1.0);
+    let d: pick.Projection = pick.edge(c,0.25,0.25,0.0,1.0,0.0,0.0);
+    let path: pick.Projection = pick.finish_projection(c,false,0.25,0.25);
+    let polygon: pick.Projection = pick.finish_projection(d,true,0.25,0.25);
+    let tied: bool = (d.x == 0.25) && (d.y == 0.0);
+    let near: bool = (path.distance2 == 0.0625) && (polygon.distance2 == 0.0);
+    return from_assertion(equals_bool(true,tied && near,107));
+}
+
+test polygon_boundary() -> (result: TestResult) {
+    let a: pick.Projection = pick.edge(pick.start_projection(),0.5,0.75,0.5,0.75,0.5,0.75);
+    let b: pick.Projection = pick.finish_projection(a,true,0.5,0.75);
+    return from_assertion(equals_bool(true,(b.distance2 == 0.0) && (b.y == 0.75),108));
+}

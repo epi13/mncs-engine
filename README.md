@@ -198,7 +198,13 @@ The `engine.simulation.motion` module provides capped acceleration, sinusoidal
 motion, and bounded proportional steering. `engine.math.picking` tests a
 point against an axis-aligned ellipse with inclusive edges. It also projects
 points onto closed segments, interpolates coordinates, and tests ray crossings
-with half-open endpoints. Supply finite coordinates. Oscillation takes time
+with half-open endpoints. For a normalized polyline, begin with
+`start_projection`, fold consecutive vertices through `edge`, and call
+`finish_projection`. Include the final edge to the first vertex for a
+closed polygon. Interior points and points within 1e-9 of its boundary
+stay in place. Edges of squared length at most 1e-9 reduce to their
+first vertex. Ties retain the earliest segment. An empty path returns
+a negative squared distance. Supply finite coordinates. Oscillation takes time
 in seconds and angular frequency in radians per second. These
 modules use profile 0.12. The portable WebAssembly target imports
 `mncs.sin` for oscillation.
