@@ -48,3 +48,11 @@ fn anchored(id: i32, cx: f64, bottom: f64, w: f64, h: f64, sx: i32, sy: i32,
     return command(Primitive.Texture,id,cx - w * 0.5,bottom - h,w,h,sx,sy,sw,sh,
         4294967040 +| (alpha as i64),(degrees * 1000.0) as i64);
 }
+
+// Channel zero triggers a one-shot. A positive channel requests continuous
+// playback until replaced or given zero gain. Reserve value 0 for sound().
+fn audio(id: i32, channel: i32, gain: f64) -> (result: Paint) {
+    let level: f64 = select(gain < 0.0,0.0,select(gain > 1.0,1.0,gain));
+    return command(Primitive.Sound,id,0.0,0.0,0.0,0.0,channel,0,0,0,0,
+                   1 +| ((level * 1000000.0) as i64));
+}

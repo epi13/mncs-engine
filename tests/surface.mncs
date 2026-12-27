@@ -22,3 +22,10 @@ test anchored_texture() -> (result: TestResult) {
     let ink: bool = (p.color == 4294967198) && (p.value == (0 - 1250));
     return from_assertion(equals_bool(true,position && ink,203));
 }
+
+test audio_level() -> (result: TestResult) {
+    let looped: ui.Paint = ui.audio(42,2,0.125);
+    let silent: ui.Paint = ui.audio(42,2,0.0);
+    let encoded: bool = (looped.sx == 2) && (looped.value == 125001);
+    return from_assertion(equals_bool(true,encoded && (silent.value == 1),204));
+}

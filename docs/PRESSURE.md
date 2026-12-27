@@ -729,3 +729,7 @@ The regional foreground consumer also requires anchored atlas sprites.
 The existing Paint texture command carries bottom-center rotation in
 signed millidegrees and opacity in the alpha byte. The Linux provider
 can realize these fields. Other providers still need rendering evidence.
+
+The native game mixer now emits gain and continuous playback channels via
+surface.audio. SDL3 realizes these in the experimental provider. Precise
+sample scheduling, positional audio and per-cue voice pools remain open.
