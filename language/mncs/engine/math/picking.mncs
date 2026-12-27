@@ -12,3 +12,26 @@ fn ellipse(dx: f64, dy: f64, rx: f64, ry: f64) -> (result: bool) {
     let y: f64 = dy / ry;
     return ((x * x) + (y * y)) <= 1.0;
 }
+
+// Projection onto a closed segment in normalized scene coordinates.
+// The caller supplies a squared-length tolerance for degenerate paths.
+fn projection(x: f64, y: f64, ax: f64, ay: f64, bx: f64, by: f64, epsilon: f64) -> (result: f64) {
+    let dx: f64 = bx - ax;
+    let dy: f64 = by - ay;
+    let length2: f64 = dx * dx + dy * dy;
+    if (length2 == 0.0) || (length2 <= epsilon) { return 0.0; }
+    let u: f64 = ((x - ax) * dx + (y - ay) * dy) / length2;
+    return select(u < 0.0, 0.0, select(u > 1.0, 1.0, u));
+}
+
+// Horizontal ray with half-open endpoint convention. Callers handle
+// points on the boundary separately before toggling polygon parity.
+fn crosses(x: f64, y: f64, ax: f64, ay: f64, bx: f64, by: f64) -> (result: bool) {
+    if (ay > y) && (by > y) { return false; }
+    if (ay <= y) && (by <= y) { return false; }
+    return x < (((bx - ax) * (y - ay)) / (by - ay) + ax);
+}
+
+fn interpolate(a: f64, b: f64, t: f64) -> (result: f64) {
+    return a + (b - a) * t;
+}

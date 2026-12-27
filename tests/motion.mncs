@@ -29,3 +29,17 @@ test ellipse_boundary() -> (result: TestResult) {
     let flat: bool = pick.ellipse(0.0, 0.0, 4.0, 0.0);
     return from_assertion(equals_bool(true, edge && (!(corner || flat)), 104));
 }
+
+test segment_projection() -> (result: TestResult) {
+    let end: f64 = pick.projection(3.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0);
+    let repeated: f64 = pick.projection(3.0, 1.0, 2.0, 1.0, 2.0, 1.0, 0.0);
+    let middle: f64 = pick.projection(1.0, 1.0, 0.0, 0.0, 2.0, 0.0, 0.0);
+    return from_assertion(equals_bool(true, ((end == 1.0) && (repeated == 0.0)) && (middle == 0.5), 105));
+}
+
+test crossing_at_vertex() -> (result: TestResult) {
+    let lower: bool = pick.crosses(0.0, 1.0, 1.0, 0.0, 1.0, 1.0);
+    let upper: bool = pick.crosses(0.0, 1.0, 1.0, 1.0, 1.0, 2.0);
+    let flat: bool = pick.crosses(0.0, 1.0, 1.0, 1.0, 2.0, 1.0);
+    return from_assertion(equals_bool(true, upper && (!(lower || flat)), 106));
+}
