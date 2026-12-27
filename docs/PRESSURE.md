@@ -740,3 +740,9 @@ gains are updated at frame boundaries. The Transport command suspends
 streams without dropping their queued samples. An application leaving a
 paused scene can instead discard those streams. Sample-accurate scheduling
 remains open.
+
+The surface module now owns live frame limits, presentation delay and
+held-key mapping. A Linux dummy-driver exercise with 120 ms stalls moved
+the consumer's reticle by 36 logical pixels per frame at its default
+speed. Replay deltas bypass the live clock. Reading the device state,
+sampling a monotonic clock and sleeping still require platform effects.

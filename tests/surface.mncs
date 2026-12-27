@@ -98,3 +98,15 @@ test audio_transport() -> (result: TestResult) {
     let leave: ui.Paint = ui.transport(false,true);
     return from_assertion(equals_bool(true,(pause.value == 1) && ((resume.value == 0) && (leave.value == 2)),212));
 }
+
+test live_frame_clock() -> (result: TestResult) {
+    let delta: bool = (ui.live_delta(5000) == 100) && (ui.live_delta(0 - 1) == 0);
+    let delay: bool = (ui.frame_delay(9) == 7) && ((ui.frame_delay(16) == 0) && (ui.frame_delay(17) == 0));
+    return from_assertion(equals_bool(true,delta && delay,213));
+}
+test held_key_ranges() -> (result: TestResult) {
+    let letters: bool = (ui.held_key(4) == 1) && (ui.held_key(29) == 33554432);
+    let arrows: bool = (ui.held_key(79) == 67108864) && (ui.held_key(82) == 536870912);
+    let other: bool = (ui.held_key(30) == 0) && (ui.held_key(83) == 0);
+    return from_assertion(equals_bool(true,letters && (arrows && other),214));
+}

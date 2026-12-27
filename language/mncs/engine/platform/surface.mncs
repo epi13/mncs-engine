@@ -136,3 +136,21 @@ fn transport(paused: bool, discard_on_resume: bool) -> (result: Paint) {
     return command(Primitive.Transport,0,0.0,0.0,0.0,0.0,0,0,0,0,0,
         select(paused,1,select(discard_on_resume,2,0)));
 }
+
+// The live clock caps long stalls. Scripted deltas remain exact.
+fn live_delta(elapsed: i64) -> (result: i64) {
+    return select(elapsed < 0,0,select(elapsed > 100,100,elapsed));
+}
+fn frame_delay(elapsed: i64) -> (result: i64) {
+    return select(elapsed >= 16,0,16 -| live_delta(elapsed));
+}
+
+// USB HID A-Z occupy the first 26 bits, followed by right, left, down, up.
+fn held_key(code: i32) -> (result: i32) {
+    if (code >= 4) && (code <= 29) { return (1 << ((code -| 4) as u64)) as i32; }
+    if (code >= 79) && (code <= 82) { return (1 << ((code -| 53) as u64)) as i32; }
+    return 0;
+}
+fn held_pair(mask: i32, letter: i32, arrow: i32) -> (result: bool) {
+    return (mask & (held_key(letter) | held_key(arrow))) != 0;
+}
