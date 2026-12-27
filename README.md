@@ -219,3 +219,10 @@ coefficients. surface.lowpass computes the response using two previous
 inputs and outputs. Reset this history between clips and retain it
 between decode blocks. Cutoffs at or above Nyquist bypass the filter.
 The SDL3 provider requires MNCS_SPATIAL_AUDIO for these commands.
+
+Use surface.voices to set a per-resource one-shot limit of 1–8 before
+or after spatialization. Keep that limit fixed for the resource. The
+surface.playback callback rotates through stream slots in start order.
+Muted requests do not consume a slot. For continuous channels, playback
+chooses stop, gain adjustment, refill or replacement from the current
+resource and queue state. SDL owns the stream handles.

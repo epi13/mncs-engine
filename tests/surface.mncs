@@ -45,3 +45,20 @@ test lowpass_response() -> (result: TestResult) {
     let response: bool = (impulse > 0.29289) && (impulse < 0.29290);
     return from_assertion(equals_bool(true,response && ((bypass == 0.25) && ((dc > 0.99999) && (dc < 1.00001))),206));
 }
+
+test voice_rotation() -> (result: TestResult) {
+    let sound: ui.Paint = ui.spatial(ui.voices(ui.audio(23,0,0.7),5),0.0,1.0,8000.0,32000);
+    let last: i32 = ui.playback(0,23,sound.value,sound.sw,4,0,0);
+    let wrap: i32 = ui.playback(0,23,sound.value,sound.sw,5,0,0);
+    let muted: i32 = ui.playback(0,23,1,5,2,0,0);
+    let single: i32 = ui.playback(0,23,0,0,1,0,0);
+    return from_assertion(equals_bool(true,((last == 12) && (wrap == 8)) && ((muted == 0) && (single == 8)),207));
+}
+
+test continuous_audio() -> (result: TestResult) {
+    let change: i32 = ui.playback(1,8,700000,0,0,9,100000);
+    let keep: i32 = ui.playback(1,8,700000,0,0,8,65537);
+    let fill: i32 = ui.playback(1,8,700000,0,0,8,65536);
+    let stop: i32 = ui.playback(1,8,1,0,0,8,0);
+    return from_assertion(equals_bool(true,((change == 4) && (keep == 2)) && ((fill == 3) && (stop == 1)),208));
+}
