@@ -1,0 +1,31 @@
+mncs 0.19;
+module engine.tests.surface;
+use engine.platform.surface as ui;
+use mncs.test.assertions;
+use mncs.test.suite;
+
+test half_open_buttons() -> (result: TestResult) {
+    let start: bool = ui.inside(2.0,5.0,2.0,5.0,10.0,20.0);
+    let end: bool = ui.inside(12.0,5.0,2.0,5.0,10.0,20.0);
+    return from_assertion(equals_bool(true, start && (!end), 201));
+}
+
+test mirrored_sprite() -> (result: TestResult) {
+    let p: ui.Paint = ui.sprite(7,20.0,35.0,110.0,110.0,128,256,0 - 128,128);
+    let mirror: bool = (p.sw < 0) && (p.width == 110.0);
+    return from_assertion(equals_bool(true, mirror && (p.resource == 7), 202));
+}
+
+test anchored_texture() -> (result: TestResult) {
+    let p: ui.Paint = ui.anchored(8,80.0,90.0,40.0,60.0,12,8,45,62,0.0 - 1.25,158);
+    let position: bool = (p.x == 60.0) && (p.y == 30.0);
+    let ink: bool = (p.color == 4294967198) && (p.value == (0 - 1250));
+    return from_assertion(equals_bool(true,position && ink,203));
+}
+
+test audio_level() -> (result: TestResult) {
+    let looped: ui.Paint = ui.audio(42,2,0.125);
+    let silent: ui.Paint = ui.audio(42,2,0.0);
+    let encoded: bool = (looped.sx == 2) && (looped.value == 125001);
+    return from_assertion(equals_bool(true,encoded && (silent.value == 1),204));
+}

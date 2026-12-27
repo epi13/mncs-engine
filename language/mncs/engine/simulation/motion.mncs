@@ -1,0 +1,19 @@
+mncs 0.12;
+
+// Scalar motion primitives for real-time 2D simulation. Inputs and
+// intermediate values must be finite. Times and limits are nonnegative.
+module engine.simulation.motion;
+
+fn accelerated(speed: f64, acceleration: f64, elapsed: f64, duration: f64) -> (result: f64) {
+    return speed + acceleration * select(elapsed < duration, elapsed, duration);
+}
+
+fn oscillation(time: f64, frequency: f64, phase: f64, amplitude: f64) -> (result: f64) {
+    return sin(time * frequency + phase) * amplitude;
+}
+
+fn steering(position: f64, target: f64, gain: f64, limit: f64) -> (result: f64) {
+    let desired: f64 = (target - position) * gain;
+    let low: f64 = 0.0 - limit;
+    return select(desired < low, low, select(desired > limit, limit, desired));
+}

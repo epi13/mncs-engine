@@ -712,3 +712,23 @@ engine-local historical source with per-entry status.
 - `mncs-actions` conformance orchestration: the repository declares native
   experiment commands. Actions evidence admission remains unverified.
 
+
+## Interactive surface consumer
+
+Alaska Duck Hunt now consumes engine.platform.surface on the C11 backend.
+The minimal contract is a pure indexed display list returning Paint records.
+Native window creation, input polling, audio decoding and presentation are
+still missing as MNCS runtime effects. The experimental SDL3 provider in
+mncs-platform supplies these through a C ABI bridge for Linux. A native
+effect lowering should replace the bridge, including bounded ownership of
+persistent records between frames. Current tests exercise the surface
+contract and deterministic replay, without claiming other target support.
+
+The regional foreground consumer also requires anchored atlas sprites.
+The existing Paint texture command carries bottom-center rotation in
+signed millidegrees and opacity in the alpha byte. The Linux provider
+can realize these fields. Other providers still need rendering evidence.
+
+The native game mixer now emits gain and continuous playback channels via
+surface.audio. SDL3 realizes these in the experimental provider. Precise
+sample scheduling, positional audio and per-cue voice pools remain open.
