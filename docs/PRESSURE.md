@@ -713,3 +713,14 @@ engine-local historical source with per-entry status.
   remains the orchestrator; no claim is made that it satisfies the Actions
   evidence model.
 
+
+## Interactive surface consumer
+
+Alaska Duck Hunt now consumes engine.platform.surface on the C11 backend.
+The minimal contract is a pure indexed display list returning Paint records.
+Native window creation, input polling, audio decoding and presentation are
+still missing as MNCS runtime effects. The experimental SDL3 provider in
+mncs-platform supplies these through a C ABI bridge for Linux. A native
+effect lowering should replace the bridge, including bounded ownership of
+persistent records between frames. Current tests exercise the surface
+contract and deterministic replay, without claiming other target support.

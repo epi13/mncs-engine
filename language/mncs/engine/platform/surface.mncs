@@ -1,0 +1,41 @@
+mncs 0.13;
+module engine.platform.surface;
+
+// Immutable display-list commands for a logical canvas. Coordinates and
+// texture rectangles are in pixels. Colors use 0xRRGGBBAA. Resource 0
+// is reserved. Negative texture width mirrors the source horizontally.
+enum Primitive { End, Skip, Fill, Texture, Text, Number, Sound, Exit }
+record Paint {
+    color: i64, height: f64, kind: Primitive, resource: i32,
+    sh: i32, sw: i32, sx: i32, sy: i32, value: i64, width: f64, x: f64, y: f64
+}
+
+fn command(kind: Primitive, resource: i32, x: f64, y: f64, w: f64, h: f64,
+           sx: i32, sy: i32, sw: i32, sh: i32, color: i64, value: i64) -> (result: Paint) {
+    return Paint { kind: kind, resource: resource, x: x, y: y, width: w, height: h,
+        sx: sx, sy: sy, sw: sw, sh: sh, color: color, value: value };
+}
+fn simple(kind: Primitive) -> (result: Paint) { return command(kind, 0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0); }
+fn end() -> (result: Paint) { return simple(Primitive.End); }
+fn skip() -> (result: Paint) { return simple(Primitive.Skip); }
+fn exit() -> (result: Paint) { return simple(Primitive.Exit); }
+fn fill(x: f64, y: f64, w: f64, h: f64, rgba: i64) -> (result: Paint) {
+    return command(Primitive.Fill, 0, x, y, w, h, 0, 0, 0, 0, rgba, 0);
+}
+fn sprite(id: i32, x: f64, y: f64, w: f64, h: f64, sx: i32, sy: i32, sw: i32, sh: i32) -> (result: Paint) {
+    return command(Primitive.Texture, id, x, y, w, h, sx, sy, sw, sh, 4294967295, 0);
+}
+fn image(id: i32, x: f64, y: f64, w: f64, h: f64) -> (result: Paint) {
+    return sprite(id, x, y, w, h, 0, 0, 0, 0);
+}
+// A positive width centers text in that span, zero left-aligns it.
+fn text(id: i32, x: f64, y: f64, w: f64, size: f64, rgba: i64) -> (result: Paint) {
+    return command(Primitive.Text, id, x, y, w, size, 0, 0, 0, 0, rgba, 0);
+}
+fn number(value: i64, x: f64, y: f64, w: f64, size: f64, rgba: i64) -> (result: Paint) {
+    return command(Primitive.Number, 0, x, y, w, size, 0, 0, 0, 0, rgba, value);
+}
+fn sound(id: i32) -> (result: Paint) { return command(Primitive.Sound, id, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0); }
+fn inside(px: f64, py: f64, x: f64, y: f64, w: f64, h: f64) -> (result: bool) {
+    return ((px >= x) && (px < (x + w))) && ((py >= y) && (py < (y + h)));
+}
