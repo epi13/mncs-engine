@@ -209,3 +209,13 @@ sibling mncs-test checkout.
 ```sh
 mncs test tests/motion.mncs --library language/mncs --library ../mncs-test/native --format text
 ```
+
+### Spatial audio on a native surface
+
+For mono one-shots, surface.spatial takes a sound command, pan in
+[-1, 1], linear level, low-pass cutoff in Hz and source sample rate.
+It encodes equal-power stereo gains and second-order Butterworth
+coefficients. surface.lowpass computes the response using two previous
+inputs and outputs. Reset this history between clips and retain it
+between decode blocks. Cutoffs at or above Nyquist bypass the filter.
+The SDL3 provider requires MNCS_SPATIAL_AUDIO for these commands.

@@ -29,3 +29,19 @@ test audio_level() -> (result: TestResult) {
     let encoded: bool = (looped.sx == 2) && (looped.value == 125001);
     return from_assertion(equals_bool(true,encoded && (silent.value == 1),204));
 }
+
+test stereo_power() -> (result: TestResult) {
+    let p: ui.Paint = ui.spatial(ui.audio(41,0,0.8),0.5,0.5,8000.0,32000);
+    let power: f64 = p.x * p.x + p.y * p.y;
+    let right: bool = (p.y > p.x) && ((power > 0.249999) && (power < 0.250001));
+    return from_assertion(equals_bool(true,right && ((p.sy == 32000) && (p.value == 800001)),205));
+}
+
+test lowpass_response() -> (result: TestResult) {
+    let p: ui.Paint = ui.spatial(ui.sound(23),0.0,1.0,8000.0,32000);
+    let impulse: f64 = ui.lowpass(1.0,0.0,0.0,0.0,0.0,p.width,p.height);
+    let dc: f64 = ui.lowpass(1.0,1.0,1.0,1.0,1.0,p.width,p.height);
+    let bypass: f64 = ui.lowpass(0.25,0.0,0.0,0.0,0.0,1.0,0.0);
+    let response: bool = (impulse > 0.29289) && (impulse < 0.29290);
+    return from_assertion(equals_bool(true,response && ((bypass == 0.25) && ((dc > 0.99999) && (dc < 1.00001))),206));
+}

@@ -56,3 +56,30 @@ fn audio(id: i32, channel: i32, gain: f64) -> (result: Paint) {
     return command(Primitive.Sound,id,0.0,0.0,0.0,0.0,channel,0,0,0,0,
                    1 +| ((level * 1000000.0) as i64));
 }
+
+// Mono one-shots. The transport reads the sample rate from sy, equal-power
+// channel weights from x/y and normalized low-pass coefficients from w/h.
+// A zero sample rate retains the ordinary audio command.
+fn spatial(sound: Paint, pan: f64, amount: f64, cutoff: f64, rate: i32) -> (result: Paint) {
+    if (sound.sx != 0) || (rate <= 0) { return sound; }
+    let balance: f64 = select(pan < (0.0 - 1.0),0.0 - 1.0,select(pan > 1.0,1.0,pan));
+    let angle: f64 = (balance + 1.0) * 0.7853981633974483;
+    let gain: f64 = select(amount < 0.0,0.0,select(amount > 1.0,1.0,amount));
+    let ratio: f64 = cutoff / (rate as f64);
+    let bypass: bool = ratio >= 0.5;
+    let w: f64 = 6.283185307179586 * select(bypass,0.5,select(ratio < 0.001,0.001,ratio));
+    // Unity-DC second-order Butterworth low-pass. At Nyquist use a bypass
+    // sentinel to avoid coincident poles and zeros at the folding frequency.
+    let a: f64 = 1.0 + sin(w) * 0.7071067811865476;
+    let b0: f64 = select(bypass,1.0,(1.0 - cos(w)) / (2.0 * a));
+    let a1: f64 = select(bypass,0.0,(0.0 - 2.0) * cos(w) / a);
+    return command(Primitive.Sound,sound.resource,cos(angle) * gain,sin(angle) * gain,
+        b0,a1,0,rate,0,0,0,sound.value);
+}
+
+// The caller retains two input and two output samples across block boundaries.
+fn lowpass(x: f64, x1: f64, x2: f64, y1: f64, y2: f64, b0: f64, a1: f64) -> (result: f64) {
+    if b0 == 1.0 { return x; }
+    let a2: f64 = 4.0 * b0 - 1.0 - a1;
+    return b0 * (x + 2.0 * x1 + x2) - a1 * y1 - a2 * y2;
+}
