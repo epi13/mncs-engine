@@ -107,3 +107,15 @@ fn playback(channel: i32, id: i32, value: i64, limit: i32, last: i32,
     if playing != id { return 4; }
     return select(queued > 65536,2,3);
 }
+
+// Each mono clip owns a separate history. Feed the returned frame back
+// into the next step even when the decoder has advanced to another block.
+record StereoFrame { left: f64, right: f64, x1: f64, x2: f64, y1: f64, y2: f64 }
+fn silence() -> (result: StereoFrame) {
+    return StereoFrame { left: 0.0, right: 0.0, x1: 0.0, x2: 0.0, y1: 0.0, y2: 0.0 };
+}
+fn stereo(prev: StereoFrame, sample: f64, left: f64, right: f64, b0: f64, a1: f64) -> (result: StereoFrame) {
+    let filtered: f64 = lowpass(sample,prev.x1,prev.x2,prev.y1,prev.y2,b0,a1);
+    return StereoFrame { left: filtered * left, right: filtered * right,
+        x1: sample, x2: prev.x1, y1: filtered, y2: prev.y1 };
+}

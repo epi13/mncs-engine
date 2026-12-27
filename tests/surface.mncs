@@ -62,3 +62,22 @@ test continuous_audio() -> (result: TestResult) {
     let stop: i32 = ui.playback(1,8,1,0,0,8,0);
     return from_assertion(equals_bool(true,((change == 4) && (keep == 2)) && ((fill == 3) && (stop == 1)),208));
 }
+
+test stereo_history() -> (result: TestResult) {
+    let a: ui.StereoFrame = ui.stereo(ui.silence(),1.0,0.5,0.25,0.25,0.0);
+    let b: ui.StereoFrame = ui.stereo(a,0.0,0.5,0.25,0.25,0.0);
+    let c: ui.StereoFrame = ui.stereo(b,0.0,0.5,0.25,0.25,0.0);
+    let d: ui.StereoFrame = ui.stereo(c,0.0,0.5,0.25,0.25,0.0);
+    let peak: bool = (b.left == 0.25) && (b.right == 0.125);
+    let tail: bool = (c.left == a.left) && (d.right == 0.0);
+    return from_assertion(equals_bool(true,peak && tail,209));
+}
+
+test stereo_feedback() -> (result: TestResult) {
+    let a: ui.StereoFrame = ui.stereo(ui.silence(),1.0,1.0,0.0,0.125,0.0 - 0.75);
+    let b: ui.StereoFrame = ui.stereo(a,0.0,1.0,0.0,0.125,0.0 - 0.75);
+    let c: ui.StereoFrame = ui.stereo(b,0.0,1.0,0.0,0.125,0.0 - 0.75);
+    let reset: ui.StereoFrame = ui.stereo(ui.silence(),0.0,1.0,0.0,0.125,0.0 - 0.75);
+    let decay: bool = (b.left == 0.34375) && (c.left == 0.3515625);
+    return from_assertion(equals_bool(true,decay && ((c.right == 0.0) && (reset.left == 0.0)),210));
+}

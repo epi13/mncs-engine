@@ -215,9 +215,10 @@ mncs test tests/motion.mncs --library language/mncs --library ../mncs-test/nativ
 For mono one-shots, surface.spatial takes a sound command, pan in
 [-1, 1], linear level, low-pass cutoff in Hz and source sample rate.
 It encodes equal-power stereo gains and second-order Butterworth
-coefficients. surface.lowpass computes the response using two previous
-inputs and outputs. Reset this history between clips and retain it
-between decode blocks. Cutoffs at or above Nyquist bypass the filter.
+coefficients. Start each clip with surface.silence(), then pass each
+mono sample and the previous StereoFrame to surface.stereo with the
+command's x, y, width and height. Read left and right from the result.
+Continue with the same history across decoder blocks. Cutoffs at or above Nyquist bypass the filter.
 The SDL3 provider requires MNCS_SPATIAL_AUDIO for these commands.
 
 Use surface.voices to set a per-resource one-shot limit of 1–8 before
