@@ -154,3 +154,36 @@ fn held_key(code: i32) -> (result: i32) {
 fn held_pair(mask: i32, letter: i32, arrow: i32) -> (result: bool) {
     return (mask & (held_key(letter) | held_key(arrow))) != 0;
 }
+
+// Count pixel centers inside a half chord. Six binary steps cover
+// radii up to 63 logical pixels without a target-specific sqrt.
+fn extend_span(squared: f64, count: i32, step: i32) -> (result: i32) {
+    let candidate: i32 = count +| step;
+    let edge: f64 = (candidate as f64) - 0.5;
+    return select(edge * edge <= squared,candidate,count);
+}
+fn half_span(radius: f64, distance: f64) -> (result: i32) {
+    let q: f64 = radius * radius - distance * distance;
+    let a: i32 = extend_span(q,0,32);
+    let b: i32 = extend_span(q,a,16);
+    let c: i32 = extend_span(q,b,8);
+    let d: i32 = extend_span(q,c,4);
+    let e: i32 = extend_span(q,d,2);
+    return extend_span(q,e,1);
+}
+// Emit two nonoverlapping runs per row, indexed from the top of the
+// outer circle. The caller reserves 4 * ceil(radius + stroke / 2) slots.
+fn ring(cx: f64, cy: f64, radius: f64, stroke: f64, color: i64, slot: i32) -> (result: Paint) {
+    let outer: f64 = radius + stroke * 0.5;
+    if (slot < 0) || ((outer > 63.0) || ((radius < 0.0) || (stroke <= 0.0))) { return skip(); }
+    let whole: i32 = outer as i32;
+    let extent: i32 = whole +| select((whole as f64) < outer,1,0);
+    let row: i32 = (slot / 2) -| extent;
+    let dy: f64 = (row as f64) + 0.5;
+    let inner: f64 = radius - stroke * 0.5;
+    let left: i32 = half_span(select(inner > 0.0,inner,0.0),dy);
+    let right: i32 = half_span(outer,dy);
+    if right <= left { return skip(); }
+    let offset: i32 = select((slot % 2) == 0,0 -| right,left);
+    return fill(cx + (offset as f64),cy + (row as f64),(right -| left) as f64,1.0,color);
+}

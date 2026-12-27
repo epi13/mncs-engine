@@ -110,3 +110,12 @@ test held_key_ranges() -> (result: TestResult) {
     let other: bool = (ui.held_key(30) == 0) && (ui.held_key(83) == 0);
     return from_assertion(equals_bool(true,letters && (arrows && other),214));
 }
+
+test annulus_runs() -> (result: TestResult) {
+    let a: ui.Paint = ui.ring(100.0,80.0,18.0,3.0,255,40);
+    let b: ui.Paint = ui.ring(100.0,80.0,18.0,3.0,255,41);
+    let open: bool = ((a.x + a.width) == 84.0) && (b.x == 116.0);
+    let mirror: bool = (a.width == b.width) && ((b.x + b.width) == 119.0);
+    let edge: bool = (ui.half_span(63.0,0.0) == 63) && (ui.half_span(10.0,11.0) == 0);
+    return from_assertion(equals_bool(true,open && (mirror && edge),215));
+}
