@@ -724,3 +724,8 @@ mncs-platform supplies these through a C ABI bridge for Linux. A native
 effect lowering should replace the bridge, including bounded ownership of
 persistent records between frames. Current tests exercise the surface
 contract and deterministic replay, without claiming other target support.
+
+The regional foreground consumer also requires anchored atlas sprites.
+The existing Paint texture command carries bottom-center rotation in
+signed millidegrees and opacity in the alpha byte. The Linux provider
+can realize these fields. Other providers still need rendering evidence.

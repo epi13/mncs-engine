@@ -39,3 +39,12 @@ fn sound(id: i32) -> (result: Paint) { return command(Primitive.Sound, id, 0.0, 
 fn inside(px: f64, py: f64, x: f64, y: f64, w: f64, h: f64) -> (result: bool) {
     return ((px >= x) && (px < (x + w))) && ((py >= y) && (py < (y + h)));
 }
+
+// Rotate about the bottom center in clockwise degrees. Texture commands
+// store signed millidegrees in value and opacity in the low color byte.
+fn anchored(id: i32, cx: f64, bottom: f64, w: f64, h: f64, sx: i32, sy: i32,
+            sw: i32, sh: i32, degrees: f64, opacity: i32) -> (result: Paint) {
+    let alpha: i32 = select(opacity < 0,0,select(opacity > 255,255,opacity));
+    return command(Primitive.Texture,id,cx - w * 0.5,bottom - h,w,h,sx,sy,sw,sh,
+        4294967040 +| (alpha as i64),(degrees * 1000.0) as i64);
+}
