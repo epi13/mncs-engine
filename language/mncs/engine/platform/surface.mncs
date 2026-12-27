@@ -119,3 +119,13 @@ fn stereo(prev: StereoFrame, sample: f64, left: f64, right: f64, b0: f64, a1: f6
     return StereoFrame { left: filtered * left, right: filtered * right,
         x1: sample, x2: prev.x1, y1: filtered, y2: prev.y1 };
 }
+
+// Normalized linear envelope. Direction changes continue from the current
+// level, with attack and release measured in milliseconds at full scale.
+fn fade(level: f64, enabled: bool, elapsed: f64, attack: f64, release: f64) -> (result: f64) {
+    let span: f64 = select(enabled,attack,release);
+    if span <= 0.0 { return select(enabled,1.0,0.0); }
+    let step: f64 = select(elapsed > 0.0,elapsed,0.0) / span;
+    let value: f64 = select(enabled,level + step,level - step);
+    return select(value < 0.0,0.0,select(value > 1.0,1.0,value));
+}

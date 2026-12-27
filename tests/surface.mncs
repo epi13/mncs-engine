@@ -81,3 +81,13 @@ test stereo_feedback() -> (result: TestResult) {
     let decay: bool = (b.left == 0.34375) && (c.left == 0.3515625);
     return from_assertion(equals_bool(true,decay && ((c.right == 0.0) && (reset.left == 0.0)),210));
 }
+
+test reversible_envelope() -> (result: TestResult) {
+    let up: f64 = ui.fade(0.0,true,350.0,700.0,600.0);
+    let down: f64 = ui.fade(up,false,150.0,700.0,600.0);
+    let again: f64 = ui.fade(down,true,525.0,700.0,600.0);
+    let stop: f64 = ui.fade(again,false,1000.0,700.0,600.0);
+    let snap: f64 = ui.fade(0.0,true,0.0,0.0,0.0);
+    let reversal: bool = (up == 0.5) && (down == 0.25);
+    return from_assertion(equals_bool(true,reversal && ((again == 1.0) && ((stop == 0.0) && (snap == 1.0))),211));
+}

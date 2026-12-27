@@ -730,5 +730,11 @@ signed millidegrees and opacity in the alpha byte. The Linux provider
 can realize these fields. Other providers still need rendering evidence.
 
 The native game mixer now emits gain and continuous playback channels via
-surface.audio. SDL3 realizes these in the experimental provider. Precise
-sample scheduling, positional audio and per-cue voice pools remain open.
+surface.audio. SDL3 realizes these in the experimental provider. The initial
+gaps were sample scheduling, positional audio and per-cue voice pools.
+
+The native consumer now uses per-cue voice limits, stereo filtering and
+linear gain envelopes in MNCS. The surface fade primitive takes elapsed
+milliseconds and returns the next normalized level. Overlapping channel
+gains are updated at frame boundaries. Sample-accurate scheduling and
+retaining the playback position of a suspended stream remain open.
