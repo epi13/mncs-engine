@@ -1,0 +1,793 @@
+#!/usr/bin/env -S mncs-gen10 run-launcher
+{
+  "schema_version": "mncs.launcher/1",
+  "descriptor": "../applications/launcher.json",
+  "step_budget": 2000000,
+  "inspect_arguments": 1,
+  "routes": {
+    "bench-pool": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/pool.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/bench-pool.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "example-flock": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/flock.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/example-flock.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "example-fountain": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/fountain.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/example-fountain.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "image-bridge": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/image/bridge.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/image-bridge.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          },
+          {
+            "relative": "../../mncs-stdlib/library",
+            "override_env": "MNCS_ENGINE_STDLIB"
+          }
+        ]
+      }
+    },
+    "image-color": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/image/color.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/image-color.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "image-framebuffer": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/image/framebuffer.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/image-framebuffer.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "image-generic": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/image/generic.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/image-generic.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "image-large": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/image/large.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/image-large.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-geometry": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/geometry.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-geometry.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-mat4": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/mat4.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-mat4.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-quat": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/quat.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-quat.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-scalar": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/scalar.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-scalar.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-transform": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/transform.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-transform.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-vec2": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/vec2.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-vec2.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-vec3": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/vec3.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-vec3.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "math-vec4": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/math/vec4.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/math-vec4.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "pressure-isqrt-max": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/pressure/isqrt_max.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/pressure-isqrt-max.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "pressure-nested-seq": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/pressure/nested_seq.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/pressure-nested-seq.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "pressure-pins": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/pressure/pins.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/pressure-pins.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "pressure-shr-u64": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/pressure/shr_u64.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/pressure-shr-u64.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "raster-rasterizer": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/raster/rasterizer.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/raster-rasterizer.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "render-draw2d": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/render/draw2d.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/render-draw2d.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "render-ppm": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/render/ppm.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/render-ppm.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "scene-camera": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/scene/camera.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/scene-camera.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "scene-mesh": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/scene/mesh.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/scene-mesh.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "scene-scene": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/scene/scene.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/scene-scene.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "simulation-boids": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/simulation/boids.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/simulation-boids.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "simulation-collision": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/simulation/collision.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/simulation-collision.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "simulation-fields": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/simulation/fields.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/simulation-fields.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "simulation-particles": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../language/mncs/engine/simulation/particles.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/simulation-particles.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../language/mncs",
+            "override_env": "MNCS_ENGINE_SRC"
+          }
+        ]
+      }
+    },
+    "motion": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "test",
+        {
+          "relative": "../tests/motion.mncs"
+        },
+        "--library",
+        {
+          "relative": "../language/mncs"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-test/native"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib/library"
+        }
+      ]
+    },
+    "surface": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "test",
+        {
+          "relative": "../tests/surface.mncs"
+        },
+        "--library",
+        {
+          "relative": "../language/mncs"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-test/native"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib/library"
+        }
+      ]
+    },
+    "rect8": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "call",
+        {
+          "relative": "../language/mncs/export.mncs"
+        },
+        "--module",
+        "export",
+        "--function",
+        "rect8",
+        "--args",
+        {
+          "relative": "../tests/no-args.json"
+        },
+        "--library",
+        {
+          "relative": "../language/mncs"
+        },
+        "--no-cache"
+      ]
+    },
+    "blank16": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "call",
+        {
+          "relative": "../language/mncs/export.mncs"
+        },
+        "--module",
+        "export",
+        "--function",
+        "blank16",
+        "--args",
+        {
+          "relative": "../tests/no-args.json"
+        },
+        "--library",
+        {
+          "relative": "../language/mncs"
+        },
+        "--no-cache"
+      ]
+    }
+  }
+}

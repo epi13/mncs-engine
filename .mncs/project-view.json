@@ -12,11 +12,13 @@
   ],
   "dependencies": [],
   "entry": [
-    "env MNCS_LIBRARY_PATH=language/mncs ../mncs-language/target/release/mncs experiment run language/mncs/engine/math/geometry.mncs --backend mncs-research-bytecode --corpus tests/corpora/math-geometry.json --output-dir target/conformance/math-geometry/mncs-research-bytecode"
+    "bin/mncs-engine math-geometry --backend mncs-research-bytecode --output-dir target/conformance/math-geometry/mncs-research-bytecode",
+    "bin/mncs-engine motion --format json",
+    "bin/mncs-engine surface --format json"
   ],
   "purpose": "Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.",
   "repository": "mncs-engine",
   "schema_version": "mncs.project-view/1",
-  "source_identity": "sha256:6c401a584aae63f08f3e5073e8aa8013bfd11cc4d2f373cc8f490a520c743be7",
+  "source_identity": "sha256:184759557f60e228797cb8319b6c4de4324c3a76b4128919aadce35e5898ddf6",
   "structure": {}
 }

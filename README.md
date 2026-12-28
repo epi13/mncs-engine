@@ -6,7 +6,15 @@
 Machine-native 2D/3D graphics, simulation, and heterogeneous compute engine for MNCS: demanding spatial, numerical, rendering, and parallel workloads as first-class MNCS programs evidencing language, stdlib, compiler, and backend behavior.
 
 ```bash
-env MNCS_LIBRARY_PATH=language/mncs ../mncs-language/target/release/mncs experiment run language/mncs/engine/math/geometry.mncs --backend mncs-research-bytecode --corpus tests/corpora/math-geometry.json --output-dir target/conformance/math-geometry/mncs-research-bytecode
+bin/mncs-engine math-geometry --backend mncs-research-bytecode --output-dir target/conformance/math-geometry/mncs-research-bytecode
+```
+
+```bash
+bin/mncs-engine motion --format json
+```
+
+```bash
+bin/mncs-engine surface --format json
 ```
 
 Declared capabilities (declarations do not establish execution health):
@@ -95,15 +103,15 @@ See [`rfcs/README.md`](rfcs/README.md).
 
 ## Native conformance
 
-The project entry runs one quick geometry check from the repository root.
+The project entry runs a geometry check and both native test suites from the repository root.
 The complete matrix lives in [the manifest](.mncs/project.json) under
 `contracts.tests`. Each of the 30 corpora has five independent commands
 for research bytecode, portable WASM, LLVM IR, C11 and Cranelift.
 Select a cell by its `<corpus>-<backend>` name or run every command
 through a family manifest consumer. Each command has a 1,200 second
-budget. The environment setting supplies the engine import root and,
-for the image bridge, the sibling standard library. Use the release CLI
-from the sibling language checkout.
+budget. Install `mncs-gen10` on PATH and place `mncs-test` and `mncs-stdlib` beside this checkout. The launcher supplies the engine import root and the image bridge’s Stdlib dependency. On Windows, use the Compiler inventory-closure update and prefix the commands with `mncs-gen10.exe run-launcher`.
+
+CI checks 226 case results per backend on Linux and repeats WebAssembly on Windows. Compiler proof verdicts remain visible in the receipts. The motion and surface suites cover 25 additional tests.
 
 Require a successful exit and a matching result for every case in the
 corpus. Missing results, timeouts and mismatches fail the cell. There
@@ -120,8 +128,8 @@ directory. Each call creates one file exclusively and returns its size.
 Use a fresh directory after an interrupted write.
 
 ```bash
-../mncs-language/target/release/mncs call language/mncs/export.mncs --module export --function rect8 --args tests/no-args.json --library language/mncs --grant-fs fs_root=target/frame --no-cache
-../mncs-language/target/release/mncs call language/mncs/export.mncs --module export --function blank16 --args tests/no-args.json --library language/mncs --grant-fs fs_root=target/frame --no-cache
+bin/mncs-engine rect8 --grant-fs fs_root=target/frame
+bin/mncs-engine blank16 --grant-fs fs_root=target/frame
 ```
 
 Compare `rect8.ppm` (203 bytes) and `blank16.ppm` (781 bytes) byte for
@@ -213,7 +221,7 @@ Run the native tests from this repository with the language CLI and a
 sibling mncs-test checkout.
 
 ```sh
-mncs test tests/motion.mncs --library language/mncs --library ../mncs-test/native --format text
+bin/mncs-engine motion --format text
 ```
 
 ### Spatial audio on a native surface
