@@ -10,9 +10,8 @@ mncs 0.10;
 // (see ENG-PRESSURE-0015), so neighborhoods cost n^2 distance tests. The
 // pool reuses engine.simulation.particles.Pool (16 lanes, SoA).
 //
-// All gains are Q16.16. Division by the neighbor count guards zero with a
-// selected 1-divisor (select evaluates both sides, so the guard must make
-// the discarded branch total too, not merely unselected).
+// All gains are Q16.16. A lone boid keeps its velocity without
+// evaluating the centroid or dividing by an empty neighborhood.
 module engine.simulation.boids;
 
 use engine.math.scalar as s;
@@ -75,16 +74,20 @@ fn clamp_pair(vx: i64, vy: i64, vmax: i64) -> (result: Vel) {
 
 fn steer_lane(pool: part.Pool, i: u64, r2: i64, gain_c: i64, gain_a: i64, gain_s: i64, vmax: i64) -> (result: part.Step1D) {
     let nb: NB = neighbors(pool, i, r2);
-    let alone: bool = nb.n == 0;
-    let nn: i64 = select(alone, 1, nb.n);
+    let vx: i64 = pool.vx[i];
+    let vy: i64 = pool.vy[i];
+    let nn: i64 = nb.n;
+    if nn <= 0 {
+        return part.Step1D { p: vx, v: vy };
+    }
     let mx: i64 = (nb.cx / nn) -% pool.px[i];
     let my: i64 = (nb.cy / nn) -% pool.py[i];
-    let mvx: i64 = (nb.cvx / nn) -% pool.vx[i];
-    let mvy: i64 = (nb.cvy / nn) -% pool.vy[i];
-    let svx: i64 = pool.vx[i] +% ((s.fx_mul(mx, gain_c) +% s.fx_mul(mvx, gain_a)) -% s.fx_mul(mx, gain_s));
-    let svy: i64 = pool.vy[i] +% ((s.fx_mul(my, gain_c) +% s.fx_mul(mvy, gain_a)) -% s.fx_mul(my, gain_s));
+    let mvx: i64 = (nb.cvx / nn) -% vx;
+    let mvy: i64 = (nb.cvy / nn) -% vy;
+    let svx: i64 = vx +% ((s.fx_mul(mx, gain_c) +% s.fx_mul(mvx, gain_a)) -% s.fx_mul(mx, gain_s));
+    let svy: i64 = vy +% ((s.fx_mul(my, gain_c) +% s.fx_mul(mvy, gain_a)) -% s.fx_mul(my, gain_s));
     let cl: Vel = clamp_pair(svx, svy, vmax);
-    return part.Step1D { p: select(alone, pool.vx[i], cl.x), v: select(alone, pool.vy[i], cl.y) };
+    return part.Step1D { p: cl.x, v: cl.y };
 }
 
 // Default behavior: radius 4 units, gentle cohesion/alignment, stronger
