@@ -11,5 +11,15 @@ fn present(valid:u64,same_extent:u64,equal:u64,accepted:u64,forced:u64) -> (resu
 fn retained_test() -> (result:u64) {
     if present(0,1,1,3,0)!=0 || present(1,1,1,1,0)!=2 || present(1,1,1,2,0)!=1 {return 0;}
     if present(1,0,1,3,0)!=2 || present(1,1,0,3,0)!=2 || present(1,1,1,4,1)!=2 {return 0;}
-    return 6;
+    if damage(1,1,1,1)!=0 || damage(1,1,1,0)!=1 || damage(1,0,1,1)!=2 {return 0;}
+    if damage(1,1,0,1)!=2 || damage(0,1,1,1)!=2 {return 0;}
+    return 8;
+}
+
+// Damage classification for an opaque ordered scene. The backend proves
+// identical geometry and pairwise disjoint foreground bounds before
+// reusing any pixels. Changed structure always requires full replay.
+fn damage(same_geometry:u64,disjoint:u64,background_equal:u64,content_equal:u64) -> (result:u64) {
+    if same_geometry!=1 || disjoint!=1 || background_equal!=1 {return 2;}
+    return select(content_equal==1,0,1);
 }
